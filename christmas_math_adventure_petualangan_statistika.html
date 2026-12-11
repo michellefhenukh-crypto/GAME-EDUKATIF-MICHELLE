@@ -1,0 +1,4178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Christmas Math Adventure: Petualangan Statistika</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. PALET WARNA SOLID & VARIABEL DESAIN KARTUN PIKSEL MALAM NATAL
+       Aturan ketat: HANYA WARNA SOLID (tanpa gradien)
+       ========================================================================== */
+    :root {
+      --red: #c82319;
+      --red-dark: #8f160f;
+      --green: #265329;
+      --green-dark: #18361b;
+      --night: #0f2312;
+      --gold: #f7c427;
+      --gold-light: #e59a1c;
+      --white: #f5f2d8;
+      --cream: #fcfaf0;
+      --silver: #a8afa7;
+      --silver-light: #e5e8e3;
+      --font-pixel: 'Silkscreen', 'Courier New', monospace;
+      --font-display: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+      --font-ui: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, select, textarea {
+      user-select: text;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--night);
+      color: var(--white);
+      font-family: var(--font-ui);
+    }
+
+    /* ==========================================================================
+       2. KOMPONEN BINGKAI & TOMBOL KARTUN PIKSEL SOLID
+       ========================================================================== */
+    .pixel-font {
+      font-family: var(--font-pixel);
+      letter-spacing: 0.3px;
+    }
+
+    .display-font {
+      font-family: var(--font-display);
+    }
+
+    .pixel-box-cream {
+      background-color: var(--cream);
+      color: var(--green-dark);
+      border: 4px solid var(--green-dark);
+      box-shadow: 5px 5px 0px var(--green-dark);
+    }
+
+    .pixel-box-gold {
+      background-color: var(--gold);
+      color: var(--green-dark);
+      border: 4px solid var(--green-dark);
+      box-shadow: 4px 4px 0px var(--green-dark);
+    }
+
+    .pixel-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-pixel);
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 11px 16px;
+      border: 4px solid var(--green-dark);
+      box-shadow: 4px 4px 0px var(--green-dark);
+      cursor: pointer;
+      transition: transform 0.06s steps(2), box-shadow 0.06s steps(2);
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px var(--green-dark);
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-red {
+      background-color: var(--red);
+      color: var(--white);
+    }
+
+    .btn-red:hover:not(:disabled) {
+      background-color: var(--red-dark);
+    }
+
+    .btn-gold {
+      background-color: var(--gold);
+      color: var(--green-dark);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background-color: var(--gold-light);
+    }
+
+    .btn-green {
+      background-color: var(--green);
+      color: var(--white);
+    }
+
+    .btn-green:hover:not(:disabled) {
+      background-color: var(--green-dark);
+    }
+
+    .btn-white {
+      background-color: var(--cream);
+      color: var(--green-dark);
+    }
+
+    /* ==========================================================================
+       3. SISTEM LAYAR (SCENES) - 100dvh FLEKSIBEL PORTRAIT & LANDSCAPE
+       ========================================================================== */
+    .scene {
+      display: none;
+      width: 100%;
+      height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+      background-color: var(--night);
+    }
+
+    .scene.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scene-snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .snow-px {
+      position: absolute;
+      background-color: var(--cream);
+      pointer-events: none;
+    }
+
+    /* --- SCENE 1: COVER --- */
+    #scene-cover {
+      justify-content: space-evenly;
+      align-items: center;
+      padding: 14px 16px 18px;
+      background-color: var(--green-dark);
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .cover-header-banner {
+      width: 100%;
+      max-width: 680px;
+      background-color: var(--red);
+      color: var(--white);
+      border: 4px solid var(--gold);
+      box-shadow: 5px 5px 0px var(--night);
+      padding: 12px 16px;
+      text-align: center;
+    }
+
+    .cover-badge {
+      display: inline-block;
+      background-color: var(--gold);
+      color: var(--green-dark);
+      font-family: var(--font-pixel);
+      font-weight: 700;
+      font-size: 10px;
+      padding: 4px 10px;
+      border: 2px solid var(--green-dark);
+      margin-bottom: 6px;
+    }
+
+    .cover-title {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 5vw, 34px);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--cream);
+      text-shadow: 3px 3px 0px var(--green-dark);
+    }
+
+    .cover-subtitle {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+      margin-top: 7px;
+      background-color: var(--green-dark);
+      display: inline-block;
+      padding: 4px 12px;
+      border: 2px solid var(--gold);
+      line-height: 1.4;
+    }
+
+    .cover-art-stage {
+      width: 100%;
+      max-width: 680px;
+      background-color: var(--night);
+      border: 4px solid var(--gold);
+      box-shadow: 4px 4px 0px var(--night);
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cover-features {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) and (max-height: 620px) {
+      .cover-features {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .feature-card {
+      background-color: var(--cream);
+      color: var(--green-dark);
+      border: 3px solid var(--gold);
+      box-shadow: 4px 4px 0px var(--night);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .feature-card strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 3px;
+      line-height: 1.25;
+    }
+
+    .cover-cta-wrap {
+      width: 100%;
+      max-width: 680px;
+      text-align: center;
+    }
+
+    /* --- SCENE 2: KARTU PENJELAJAH & PILIH KARAKTER --- */
+    #scene-char {
+      justify-content: flex-start;
+      align-items: center;
+      padding: 14px 16px 22px;
+      background-color: var(--green-dark);
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .explorer-card-box {
+      width: 100%;
+      max-width: 720px;
+      background-color: var(--cream);
+      color: var(--green-dark);
+      border: 4px solid var(--gold);
+      box-shadow: 4px 4px 0px var(--night);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .explorer-id-strip {
+      background-color: var(--red);
+      color: var(--cream);
+      border: 3px solid var(--green-dark);
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .explorer-id-label {
+      font-family: var(--font-pixel);
+      font-size: 9.5px;
+      color: var(--gold);
+      margin-bottom: 3px;
+      line-height: 1.3;
+    }
+
+    .explorer-id-name {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.25;
+    }
+
+    .explorer-id-class {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--white);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .explorer-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .explorer-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .explorer-input {
+      width: 100%;
+      padding: 8px 10px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green-dark);
+      background-color: var(--white);
+      border: 3px solid var(--green-dark);
+      line-height: 1.35;
+    }
+
+    .section-header {
+      width: 100%;
+      max-width: 720px;
+      background-color: var(--gold);
+      color: var(--green-dark);
+      border: 4px solid var(--cream);
+      box-shadow: 4px 4px 0px var(--night);
+      padding: 9px 14px;
+      text-align: center;
+    }
+
+    .section-header h2 {
+      font-family: var(--font-display);
+      font-size: clamp(17px, 4.4vw, 22px);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .section-header p {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .char-grid {
+      width: 100%;
+      max-width: 720px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 2px 0;
+    }
+
+    @media (max-width: 560px) {
+      .char-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .char-card {
+      background-color: var(--cream);
+      color: var(--green-dark);
+      border: 4px solid var(--green-dark);
+      box-shadow: 4px 4px 0px var(--night);
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .char-card.selected {
+      background-color: var(--gold);
+      border-color: var(--red);
+      box-shadow: 4px 4px 0px var(--red);
+    }
+
+    .char-card-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background-color: var(--green-dark);
+      color: var(--cream);
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      padding: 2px 6px;
+      border: 2px solid var(--cream);
+      line-height: 1.2;
+    }
+
+    .char-canvas-box {
+      width: 64px;
+      height: 64px;
+      margin: 4px auto 6px;
+      background-color: var(--night);
+      border: 3px solid var(--green-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .char-name {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--red);
+      line-height: 1.25;
+    }
+
+    .char-role {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--green-dark);
+      margin: 2px 0 4px;
+      line-height: 1.3;
+    }
+
+    .char-desc {
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    /* --- SCENE 3 & 7: DIALOG SINTERKLAUS (#scene-prologue & #scene-finale) --- */
+    .dialogue-scene {
+      justify-content: center;
+      align-items: center;
+      padding: 14px 16px 24px;
+      background-color: var(--green-dark);
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .dialogue-container {
+      width: 100%;
+      max-width: 740px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dialogue-stage-card {
+      background-color: var(--cream);
+      color: var(--green-dark);
+      border: 4px solid var(--gold);
+      box-shadow: 4px 4px 0px var(--night);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dialogue-cast-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--night);
+      border: 3px solid var(--green-dark);
+      padding: 9px 12px;
+    }
+
+    .cast-avatar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .cast-sprite-box {
+      width: 52px;
+      height: 52px;
+      background-color: var(--green-dark);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cast-tag {
+      font-family: var(--font-pixel);
+      font-size: 9.5px;
+      color: var(--gold);
+      line-height: 1.3;
+    }
+
+    .cast-name {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .dialogue-bubble-box {
+      background-color: var(--white);
+      border: 3px solid var(--green-dark);
+      padding: 14px;
+    }
+
+    .dialogue-speaker {
+      font-family: var(--font-pixel);
+      font-size: 11.5px;
+      color: var(--red);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .dialogue-line {
+      font-family: var(--font-ui);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.65;
+      color: var(--green-dark);
+      word-spacing: 0.04em;
+    }
+
+    .dialogue-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dialogue-step-label {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green-dark);
+      line-height: 1.3;
+    }
+
+    /* --- SCENE 5: ATURAN PERMAINAN (KOTAK KUNING CERAH, JUDUL MERAH, TEKS GELAP) --- */
+    .rules-yellow-box {
+      background-color: var(--gold);
+      color: var(--green-dark);
+      border: 4px solid var(--cream);
+      box-shadow: 5px 5px 0px var(--night);
+      padding: 14px 16px;
+    }
+
+    .rules-yellow-box h3 {
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 10px;
+      line-height: 1.35;
+      border-bottom: 2px solid var(--green-dark);
+      padding-bottom: 6px;
+    }
+
+    .rules-list {
+      list-style: none;
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--green-dark);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rules-list li strong {
+      color: var(--green-dark);
+      font-weight: 800;
+    }
+
+    /* --- SCENE 4: TUJUAN PEMBELAJARAN --- */
+    .tp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tp-item {
+      background-color: var(--cream);
+      color: var(--green-dark);
+      border: 3px solid var(--gold);
+      box-shadow: 3px 3px 0px var(--night);
+      padding: 10px 12px;
+    }
+
+    .tp-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-pixel);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--red);
+      margin-bottom: 4px;
+      gap: 8px;
+      flex-wrap: wrap;
+      line-height: 1.35;
+    }
+
+    .tp-item p {
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 600;
+      color: var(--green-dark);
+    }
+
+    /* --- REFLEKSI 5 BAGIAN, MOTIVASI SINTERKLAUS, & HADIAH (#scene-finale) --- */
+    .finale-panel {
+      background-color: var(--cream);
+      color: var(--green-dark);
+      border: 4px solid var(--gold);
+      box-shadow: 5px 5px 0px var(--night);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .finale-panel-title {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--red);
+      line-height: 1.35;
+      border-bottom: 2px solid var(--silver);
+      padding-bottom: 6px;
+    }
+
+    .reflection-question-item {
+      background-color: var(--white);
+      border: 3px solid var(--green-dark);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .reflection-question-label {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--green-dark);
+      line-height: 1.4;
+    }
+
+    .reflection-textarea {
+      width: 100%;
+      min-height: 62px;
+      padding: 8px 10px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--green-dark);
+      background-color: var(--cream);
+      border: 2px solid var(--green-dark);
+      resize: vertical;
+    }
+
+    .scale-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .scale-btn {
+      padding: 8px 4px;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--cream);
+      color: var(--green-dark);
+      border: 3px solid var(--green-dark);
+      cursor: pointer;
+    }
+
+    .scale-btn.active {
+      background-color: var(--gold);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .motivation-banner-box {
+      background-color: var(--white);
+      border: 3px solid var(--green-dark);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .motivation-quote {
+      background-color: var(--gold);
+      color: var(--green-dark);
+      border: 3px solid var(--green-dark);
+      padding: 10px 12px;
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .gift-stage {
+      background-color: var(--night);
+      border: 4px solid var(--gold);
+      padding: 16px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gift-box-visual {
+      width: 92px;
+      height: 84px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .gift-lid {
+      width: 92px;
+      height: 22px;
+      background-color: var(--red);
+      border: 3px solid var(--cream);
+      position: relative;
+      transition: transform 0.15s steps(3);
+    }
+
+    .gift-lid::after {
+      content: '';
+      position: absolute;
+      left: 38px;
+      top: -3px;
+      width: 12px;
+      height: 24px;
+      background-color: var(--gold);
+      border: 2px solid var(--green-dark);
+    }
+
+    .gift-body {
+      width: 82px;
+      height: 58px;
+      background-color: var(--green);
+      border: 3px solid var(--cream);
+      position: relative;
+    }
+
+    .gift-body::after {
+      content: '';
+      position: absolute;
+      left: 33px;
+      top: -2px;
+      width: 12px;
+      height: 56px;
+      background-color: var(--gold);
+      border: 2px solid var(--green-dark);
+    }
+
+    /* --- SCENE 6: PETA DESA RPG --- */
+    #scene-map {
+      overflow: hidden;
+      background-color: var(--night);
+      position: relative;
+      z-index: 10;
+    }
+
+    .map-hud-top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 126px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background-color: var(--cream);
+      color: var(--green-dark);
+      border: 3px solid var(--green-dark);
+      box-shadow: 3px 3px 0px var(--night);
+      padding: 5px 9px;
+      font-family: var(--font-pixel);
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.2;
+    }
+
+    .hud-pill-red {
+      background-color: var(--red);
+      color: var(--white);
+      border-color: var(--gold);
+    }
+
+    .hud-pill-gold {
+      background-color: var(--gold);
+      color: var(--green-dark);
+      border-color: var(--green-dark);
+      cursor: pointer;
+    }
+
+    #minimap-wrap {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 22;
+      width: 112px;
+      background-color: var(--green-dark);
+      border: 3px solid var(--gold);
+      box-shadow: 3px 3px 0px var(--night);
+      padding: 3px;
+    }
+
+    #minimap-label {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--gold);
+      background-color: var(--night);
+      padding: 1px 0;
+      margin-bottom: 2px;
+    }
+
+    #minimap-canvas {
+      display: block;
+      width: 100%;
+      height: 75px;
+      background-color: var(--night);
+      image-rendering: pixelated;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: var(--night);
+      image-rendering: pixelated;
+      touch-action: none;
+    }
+
+    #proximity-banner {
+      position: absolute;
+      bottom: 146px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 21;
+      background-color: var(--gold);
+      color: var(--green-dark);
+      border: 3px solid var(--green-dark);
+      box-shadow: 4px 4px 0px var(--night);
+      padding: 6px 12px;
+      font-family: var(--font-pixel);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: none;
+    }
+
+    .mobile-controls {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 25;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    .dpad-grid {
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(3, 44px);
+      gap: 3px;
+    }
+
+    .dpad-btn {
+      background-color: var(--cream);
+      color: var(--green-dark);
+      border: 3px solid var(--green-dark);
+      box-shadow: 3px 3px 0px var(--night);
+      font-family: var(--font-pixel);
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .dpad-btn:active, .dpad-btn.pressed {
+      background-color: var(--gold);
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--night);
+    }
+
+    .dpad-center {
+      background-color: var(--green);
+      border: 3px solid var(--green-dark);
+    }
+
+    .action-cluster {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    #btn-interact {
+      padding: 16px 18px;
+      font-size: 13px;
+      background-color: var(--silver);
+      color: var(--green-dark);
+      border: 4px solid var(--green-dark);
+      box-shadow: 4px 4px 0px var(--night);
+      font-family: var(--font-pixel);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #btn-interact.ready {
+      background-color: var(--red);
+      color: var(--white);
+      border-color: var(--gold);
+      animation: pulseSolid 0.9s steps(2) infinite;
+    }
+
+    @keyframes pulseSolid {
+      0%, 100% { background-color: var(--red); }
+      50% { background-color: var(--gold); color: var(--green-dark); }
+    }
+
+    #pixel-toast {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background-color: var(--red);
+      color: var(--white);
+      border: 4px solid var(--gold);
+      box-shadow: 4px 4px 0px var(--night);
+      padding: 8px 14px;
+      font-family: var(--font-pixel);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      max-width: 90vw;
+      display: none;
+      line-height: 1.35;
+    }
+
+    /* ==========================================================================
+       4. MODAL POS (#modal-station): MATERI, KALKULATOR, TANTANGAN SOAL
+       ========================================================================== */
+    #modal-station {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: var(--night);
+      display: none;
+      flex-direction: column;
+      height: 100dvh;
+    }
+
+    #modal-station.active {
+      display: flex;
+    }
+
+    .modal-topbar {
+      background-color: var(--red);
+      color: var(--white);
+      border-bottom: 4px solid var(--gold);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-title-group h3 {
+      font-family: var(--font-pixel);
+      font-size: clamp(13px, 4vw, 17px);
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.25;
+    }
+
+    .modal-title-group span {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      background-color: var(--green-dark);
+      color: var(--gold);
+      padding: 2px 8px;
+      border: 2px solid var(--gold);
+      margin-top: 3px;
+      line-height: 1.25;
+    }
+
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background-color: var(--green-dark);
+      border-bottom: 4px solid var(--green-dark);
+      padding: 6px 8px 0;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 9px 6px;
+      background-color: var(--silver-light);
+      color: var(--green-dark);
+      border: 3px solid var(--green-dark);
+      border-bottom: none;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background-color: var(--cream);
+      color: var(--red);
+      border-color: var(--gold);
+    }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      background-color: var(--cream);
+      color: var(--green-dark);
+      padding: 14px 14px 28px;
+    }
+
+    .modal-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .math-card {
+      background-color: var(--white);
+      border: 3px solid var(--green-dark);
+      box-shadow: 4px 4px 0px var(--green-dark);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .math-card h4 {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--red);
+      border-bottom: 2px solid var(--silver);
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    .formula-box {
+      background-color: var(--silver-light);
+      border-left: 5px solid var(--green);
+      border-top: 2px solid var(--green-dark);
+      border-right: 2px solid var(--green-dark);
+      border-bottom: 2px solid var(--green-dark);
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green-dark);
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.92em;
+    }
+
+    .frac > span:first-child {
+      border-bottom: 2px solid var(--green-dark);
+      padding: 0 4px 1px;
+    }
+
+    .frac > span:last-child {
+      padding: 1px 4px 0;
+    }
+
+    .overbar {
+      text-decoration: overline;
+      font-weight: 700;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .data-table th {
+      background-color: var(--green);
+      color: var(--white);
+      border: 2px solid var(--green-dark);
+      padding: 6px 8px;
+      text-align: center;
+      font-family: var(--font-pixel);
+      font-size: 11px;
+    }
+
+    .data-table td {
+      background-color: var(--cream);
+      color: var(--green-dark);
+      border: 2px solid var(--green-dark);
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .calc-input, .calc-select {
+      width: 100%;
+      padding: 9px 10px;
+      font-family: var(--font-pixel);
+      font-size: 12.5px;
+      font-weight: 700;
+      background-color: var(--white);
+      color: var(--green-dark);
+      border: 3px solid var(--green-dark);
+      margin-top: 4px;
+    }
+
+    .calc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 12px;
+    }
+
+    .calc-table th {
+      background-color: var(--green);
+      color: var(--white);
+      border: 2px solid var(--green-dark);
+      padding: 6px;
+      font-family: var(--font-pixel);
+    }
+
+    .calc-table td {
+      background-color: var(--white);
+      color: var(--green-dark);
+      border: 2px solid var(--green-dark);
+      padding: 5px;
+      text-align: center;
+    }
+
+    .calc-table input {
+      width: 100%;
+      padding: 5px;
+      border: 2px solid var(--silver);
+      background-color: var(--cream);
+      color: var(--green-dark);
+      font-family: var(--font-pixel);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .calc-result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .res-tile {
+      background-color: var(--gold);
+      color: var(--green-dark);
+      border: 3px solid var(--green-dark);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .res-tile span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .res-tile strong {
+      display: block;
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      margin-top: 2px;
+    }
+
+    .quiz-progress-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .q-pip {
+      flex: 1;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-pixel);
+      font-weight: 700;
+      font-size: 10.5px;
+      background-color: var(--silver-light);
+      color: var(--green-dark);
+      border: 3px solid var(--green-dark);
+    }
+
+    .q-pip.current {
+      background-color: var(--gold);
+    }
+
+    .q-pip.correct {
+      background-color: var(--green);
+      color: var(--white);
+    }
+
+    .q-pip.wrong {
+      background-color: var(--red);
+      color: var(--white);
+    }
+
+    .q-type-tag {
+      display: inline-block;
+      background-color: var(--green);
+      color: var(--white);
+      font-family: var(--font-pixel);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border: 2px solid var(--green-dark);
+      margin-bottom: 8px;
+    }
+
+    .q-prompt {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      margin-bottom: 10px;
+      color: var(--green-dark);
+    }
+
+    .mcq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mcq-opt {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      background-color: var(--white);
+      color: var(--green-dark);
+      border: 3px solid var(--green-dark);
+      box-shadow: 3px 3px 0px var(--green-dark);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.4;
+    }
+
+    .mcq-opt.selected {
+      background-color: var(--gold);
+    }
+
+    .mcq-opt.opt-correct {
+      background-color: var(--green);
+      color: var(--white);
+    }
+
+    .mcq-opt.opt-wrong {
+      background-color: var(--red);
+      color: var(--white);
+    }
+
+    .tf-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .match-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      background-color: var(--white);
+      border: 2px solid var(--green-dark);
+      padding: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      border: 4px solid var(--green-dark);
+      padding: 12px;
+      background-color: var(--white);
+    }
+
+    .feedback-banner {
+      padding: 8px 10px;
+      font-family: var(--font-pixel);
+      font-weight: 700;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+      border: 3px solid var(--green-dark);
+      line-height: 1.35;
+    }
+
+    .feedback-banner.ok {
+      background-color: var(--green);
+      color: var(--white);
+    }
+
+    .feedback-banner.no {
+      background-color: var(--red);
+      color: var(--white);
+    }
+
+    .explanation-box {
+      background-color: var(--cream);
+      border-left: 4px solid var(--gold);
+      border-top: 2px solid var(--silver);
+      border-right: 2px solid var(--silver);
+      border-bottom: 2px solid var(--silver);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+
+    /* --- SCENE 8: SERTIFIKAT PAHLAWAN DESA (#scene-victory) --- */
+    #scene-victory {
+      align-items: center;
+      justify-content: flex-start;
+      padding: 16px;
+      background-color: var(--green-dark);
+      z-index: 10;
+    }
+
+    .cert-card {
+      width: 100%;
+      max-width: 640px;
+      background-color: var(--cream);
+      color: var(--green-dark);
+      border: 6px solid var(--gold);
+      box-shadow: 7px 7px 0px var(--red);
+      padding: 18px 16px;
+      text-align: center;
+      margin: auto;
+    }
+
+    .cert-ribbon {
+      background-color: var(--red);
+      color: var(--white);
+      border: 3px solid var(--green-dark);
+      font-family: var(--font-pixel);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 12px;
+      display: inline-block;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .cert-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(18px, 4.8vw, 24px);
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .cert-section-heading {
+      font-family: var(--font-pixel);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--red);
+      text-align: left;
+      margin: 10px 0 6px;
+      line-height: 1.3;
+    }
+
+    .cert-score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--white);
+      border: 2px solid var(--green-dark);
+      padding: 7px 10px;
+      margin-bottom: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .cert-appreciation-box {
+      background-color: var(--white);
+      border: 3px solid var(--green-dark);
+      padding: 10px 12px;
+      text-align: left;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+
+    @media (min-width: 768px) {
+      .dpad-grid {
+        grid-template-columns: repeat(3, 48px);
+        grid-template-rows: repeat(3, 48px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="pixel-toast" role="status"></div>
+
+  <!-- LAPISAN SALJU PIKSEL SOLID DI SELURUH LAYAR -->
+  <div id="global-snow-layer" class="scene-snow-layer" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       SCENE 1: COVER (#scene-cover)
+       ======================================================================== -->
+  <section id="scene-cover" class="scene active">
+    <div class="cover-header-banner">
+      <div class="cover-badge">★ EDISI MALAM NATAL • STATISTIKA SMA/MA ★</div>
+      <h1 class="cover-title">CHRISTMAS MATH ADVENTURE</h1>
+      <div class="cover-subtitle">Petualangan Statistika: Nyalakan Cahaya Festival Desa</div>
+    </div>
+
+    <div class="cover-art-stage">
+      <canvas id="cover-canvas" width="440" height="140" style="width:100%;max-width:440px;height:auto;image-rendering:pixelated;"></canvas>
+    </div>
+
+    <div class="cover-features">
+      <div class="feature-card">
+        <strong>🎄 5 Pos Statistika</strong>
+        Jelajahi desa bersalju dan nyalakan 5 pos dari data tunggal hingga data berkelompok.
+      </div>
+      <div class="feature-card">
+        <strong>🧮 Kalkulator Interaktif</strong>
+        Gunakan kalkulator sesuai topik pos untuk membantu memahami hitungan statistika.
+      </div>
+      <div class="feature-card">
+        <strong>📝 25 Soal SMA/MA</strong>
+        Kerjakan 5 soal tiap pos dalam 4 format berbeda lengkap dengan pembahasan jelas.
+      </div>
+      <div class="feature-card">
+        <strong>⭐ Syarat Lulus 3/5</strong>
+        Capai minimal 3 dari 5 jawaban benar di tiap pos dan raih hadiah Sinterklaus.
+      </div>
+    </div>
+
+    <div class="cover-cta-wrap">
+      <button id="btn-start-game" class="pixel-btn btn-gold" style="width:100%;font-size:15px;padding:14px;">
+        ▶ MULAI PETUALANGAN
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCENE 2: KARTU PENJELAJAH & PILIH KARAKTER (#scene-char)
+       ======================================================================== -->
+  <section id="scene-char" class="scene">
+    <div class="section-header">
+      <h2>KARTU PENJELAJAH &amp; KARAKTER</h2>
+      <p>Isi nama dan kelasmu terlebih dahulu, lalu pilih karakter petualang</p>
+    </div>
+
+    <div class="explorer-card-box">
+      <div class="explorer-id-strip">
+        <div>
+          <div class="explorer-id-label">★ PRATINJAU KARTU PENJELAJAH ★</div>
+          <div class="explorer-id-name" id="preview-explorer-name">Belum Diisi</div>
+          <div class="explorer-id-class" id="preview-explorer-class">Kelas: Belum Diisi</div>
+        </div>
+        <div style="background:#18361b;color:#f7c427;border:2px solid #f7c427;padding:4px 8px;font-family:'Silkscreen',monospace;font-size:10px;">
+          POS 1-5
+        </div>
+      </div>
+
+      <div class="explorer-form-grid">
+        <div>
+          <label class="field-label" for="inp-player-name">1. Nama Pemain</label>
+          <input type="text" id="inp-player-name" class="explorer-input" maxlength="28" autocomplete="off" placeholder="Ketik nama lengkapmu..." />
+        </div>
+        <div>
+          <label class="field-label" for="inp-player-class">2. Kelas</label>
+          <input type="text" id="inp-player-class" class="explorer-input" maxlength="22" autocomplete="off" placeholder="Ketik kelasmu (mis. XII MIPA 1)..." />
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header" style="padding:7px 12px;">
+      <h2 style="font-size:16px;">3. PILIH KARAKTER PETUALANG</h2>
+    </div>
+
+    <div class="char-grid" id="char-grid"></div>
+
+    <div style="width:100%;max-width:720px;display:flex;gap:10px;">
+      <button id="btn-back-cover" class="pixel-btn btn-white" style="flex:1;">◀ KEMBALI</button>
+      <button id="btn-to-prologue" class="pixel-btn btn-red" style="flex:2;">LANJUT BERTEMU SINTERKLAUS ▶</button>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCENE 3: DIALOG SINTERKLAUS (#scene-prologue)
+       ======================================================================== -->
+  <section id="scene-prologue" class="scene dialogue-scene">
+    <div class="dialogue-container">
+      <div class="dialogue-stage-card">
+        <div class="dialogue-cast-bar">
+          <div class="cast-avatar-wrap">
+            <div class="cast-sprite-box">
+              <canvas id="santa-prologue-canvas" width="44" height="44"></canvas>
+            </div>
+            <div>
+              <div class="cast-tag">PEMANDU DESA</div>
+              <div class="cast-name">🎅 SINTERKLAUS</div>
+            </div>
+          </div>
+          <div class="cast-avatar-wrap" style="text-align:right;">
+            <div>
+              <div class="cast-tag" id="dialogue-player-class-tag">Kelas: -</div>
+              <div class="cast-name" id="dialogue-player-name-tag">🧝 Penjelajah</div>
+            </div>
+            <div class="cast-sprite-box">
+              <canvas id="dialogue-hero-canvas" width="44" height="44"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialogue-bubble-box">
+          <div class="dialogue-speaker" id="dialogue-speaker-label">🎅 SINTERKLAUS:</div>
+          <div class="dialogue-line" id="dialogue-line-text"></div>
+        </div>
+
+        <div class="dialogue-nav-row">
+          <button id="btn-prev-dialogue" class="pixel-btn btn-white" style="padding:7px 11px;font-size:11px;">◀ SEBELUMNYA</button>
+          <span class="dialogue-step-label" id="dialogue-step-counter">DIALOG 1 / 3</span>
+          <button id="btn-next-dialogue" class="pixel-btn btn-gold" style="padding:7px 11px;font-size:11px;">BERIKUTNYA ▶</button>
+        </div>
+      </div>
+
+      <div style="width:100%;display:flex;gap:10px;">
+        <button id="btn-back-char" class="pixel-btn btn-white" style="flex:1;font-size:12px;">◀ KARTU</button>
+        <button id="btn-to-tp" class="pixel-btn btn-gold" style="flex:2;font-size:13px;padding:13px;">
+          LANJUT KE TUJUAN PEMBELAJARAN ▶
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCENE 4: TUJUAN PEMBELAJARAN (#scene-tp)
+       ======================================================================== -->
+  <section id="scene-tp" class="scene" style="align-items:center;padding:14px 16px 22px;background-color:var(--green-dark);gap:10px;z-index:10;">
+    <div class="dialogue-container">
+      <div class="section-header">
+        <h2>TUJUAN PEMBELAJARAN</h2>
+        <p>Target kompetensi Statistika SMA/MA pada Pos 1 sampai Pos 5</p>
+      </div>
+
+      <div class="tp-list" id="tp-list-container"></div>
+
+      <div style="width:100%;display:flex;flex-wrap:wrap;gap:10px;">
+        <button id="btn-back-prologue" class="pixel-btn btn-white" style="flex:1;min-width:130px;font-size:12px;">◀ DIALOG</button>
+        <button id="btn-to-rules" class="pixel-btn btn-gold" style="flex:2;min-width:180px;font-size:13px;padding:13px;">
+          LANJUT KE ATURAN PERMAINAN ▶
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCENE 5: ATURAN PERMAINAN (#scene-rules)
+       ======================================================================== -->
+  <section id="scene-rules" class="scene" style="align-items:center;justify-content:center;padding:14px 16px 22px;background-color:var(--green-dark);gap:12px;z-index:10;">
+    <div class="dialogue-container">
+      <div class="rules-yellow-box">
+        <h3>📜 ATURAN MAIN PETUALANGAN STATISTIKA</h3>
+        <ul class="rules-list">
+          <li>1. <strong>Buka Pos Berurutan (Pos 1 → Pos 5):</strong> Pos 1 terbuka sejak awal. Pos berikutnya hanya terbuka setelah pos sebelumnya dinyatakan lulus.</li>
+          <li>2. <strong>Syarat Lulus Minimal 3/5:</strong> Tiap pos berisi 5 soal. Kamu harus memperoleh minimal <strong>3 dari 5 jawaban benar</strong> untuk lulus.</li>
+          <li>3. <strong>Ulangi Tantangan:</strong> Jika skor kurang dari 3/5 atau ingin mengulang pos, gunakan tombol <strong>🔄 Ulangi Tantangan</strong> di akhir hasil pos untuk mencoba kembali.</li>
+          <li>4. <strong>Materi &amp; Kalkulator:</strong> Setiap pos menyediakan tab <em>Materi</em> dan <em>Kalkulator</em> sesuai topik pos untuk membantu belajar dan menghitung.</li>
+          <li>5. <strong>Gerak &amp; Interaksi:</strong> Gunakan tombol arah (D-Pad) atau <em>WASD</em>/Panah untuk berjalan, lalu tekan <strong>INTERAKSI</strong> atau <em>Space</em>/<em>Enter</em> di dekat pos.</li>
+        </ul>
+      </div>
+
+      <div style="width:100%;display:flex;gap:10px;">
+        <button id="btn-rules-back-tp" class="pixel-btn btn-white" style="flex:1;font-size:12px;">◀ TUJUAN BELAJAR</button>
+        <button id="btn-rules-to-map" class="pixel-btn btn-gold" style="flex:2;font-size:13px;padding:13px;">
+          MASUK KE PETA DESA ▶
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCENE 6: PETA DESA RPG (#scene-map)
+       ======================================================================== -->
+  <section id="scene-map" class="scene">
+    <div class="map-hud-top">
+      <div class="hud-pill" id="hud-char-badge">🧝 PENJELAJAH</div>
+      <div class="hud-pill hud-pill-red" id="hud-progress-badge">POS: 0/5</div>
+      <div class="hud-pill" id="hud-stars-badge">★ 0/25</div>
+      <button class="hud-pill hud-pill-gold" id="btn-hud-tp">🎯 TUJUAN</button>
+      <button class="hud-pill hud-pill-gold" id="btn-hud-rules">📜 ATURAN</button>
+      <button class="hud-pill" id="btn-hud-reset" style="background-color:#a8afa7;color:#18361b;cursor:pointer;">🔄 RESET</button>
+    </div>
+
+    <div id="minimap-wrap">
+      <div id="minimap-label">RADAR DESA</div>
+      <canvas id="minimap-canvas" width="140" height="105"></canvas>
+    </div>
+
+    <canvas id="game-canvas"></canvas>
+
+    <div id="proximity-banner">Dekati pos untuk berinteraksi</div>
+
+    <div class="mobile-controls">
+      <div class="dpad-grid" aria-label="Kontrol Arah">
+        <div></div>
+        <button class="dpad-btn" data-dir="up" aria-label="Atas">▲</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="left" aria-label="Kiri">◀</button>
+        <div class="dpad-center"></div>
+        <button class="dpad-btn" data-dir="right" aria-label="Kanan">▶</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="down" aria-label="Bawah">▼</button>
+        <div></div>
+      </div>
+
+      <div class="action-cluster">
+        <button id="btn-interact">✨ INTERAKSI</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       MODAL POS (#modal-station): MATERI, KALKULATOR, TANTANGAN SOAL
+       ======================================================================== -->
+  <div id="modal-station" role="dialog" aria-modal="true">
+    <div class="modal-topbar">
+      <div class="modal-title-group">
+        <h3 id="modal-pos-title">POS 1: PONDOK PEMUSATAN TUNGGAL</h3>
+        <span id="modal-pos-status">STATUS: TERBUKA • SKOR TERBAIK: 0/5</span>
+      </div>
+      <button id="btn-close-modal" class="pixel-btn btn-white" style="padding:8px 12px;font-size:13px;">✕ TUTUP</button>
+    </div>
+
+    <div class="modal-tabs">
+      <button class="tab-btn active" data-tab="materi">📖 MATERI</button>
+      <button class="tab-btn" data-tab="kalkulator">🧮 KALKULATOR</button>
+      <button class="tab-btn" data-tab="soal">🎯 TANTANGAN (5)</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-inner" id="modal-tab-content"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SCENE 7: DIALOG SINTERKLAUS, REFLEKSI 5 BAGIAN, MOTIVASI & HADIAH (#scene-finale)
+       ======================================================================== -->
+  <section id="scene-finale" class="scene dialogue-scene" style="justify-content:flex-start;">
+    <div class="dialogue-container">
+      <!-- TAHAP A: DIALOG TERIMA KASIH SINTERKLAUS -->
+      <div id="finale-dialogue-block" class="dialogue-stage-card">
+        <div class="dialogue-cast-bar">
+          <div class="cast-avatar-wrap">
+            <div class="cast-sprite-box">
+              <canvas id="santa-finale-canvas" width="44" height="44"></canvas>
+            </div>
+            <div>
+              <div class="cast-tag">PENJAGA MALAM NATAL</div>
+              <div class="cast-name">🎅 SINTERKLAUS</div>
+            </div>
+          </div>
+          <div class="cast-avatar-wrap" style="text-align:right;">
+            <div>
+              <div class="cast-tag" id="finale-player-class-tag">Kelas: -</div>
+              <div class="cast-name" id="finale-player-name-tag">🧝 Penjelajah</div>
+            </div>
+            <div class="cast-sprite-box">
+              <canvas id="finale-hero-canvas" width="44" height="44"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialogue-bubble-box">
+          <div class="dialogue-speaker" id="finale-speaker-label">🎅 SINTERKLAUS:</div>
+          <div class="dialogue-line" id="finale-line-text"></div>
+        </div>
+
+        <div class="dialogue-nav-row">
+          <button id="btn-prev-finale-dialogue" class="pixel-btn btn-white" style="padding:7px 11px;font-size:11px;">◀ SEBELUMNYA</button>
+          <span class="dialogue-step-label" id="finale-step-counter">DIALOG 1 / 2</span>
+          <button id="btn-next-finale-dialogue" class="pixel-btn btn-gold" style="padding:7px 11px;font-size:11px;">LANJUT REFLEKSI ▶</button>
+        </div>
+      </div>
+
+      <!-- TAHAP B: REFLEKSI BELAJAR 5 PERTANYAAN -->
+      <div id="finale-reflection-block" class="finale-panel" style="display:none;">
+        <div class="finale-panel-title">📝 REFLEKSI PETUALANGAN STATISTIKA (5 BAGIAN)</div>
+
+        <div class="reflection-question-item">
+          <label class="reflection-question-label" for="ref-q1">1. Apa hal baru yang kamu pelajari dari materi?</label>
+          <textarea id="ref-q1" class="reflection-textarea" placeholder="Tuliskan konsep atau cara hitung baru yang kamu pelajari..."></textarea>
+        </div>
+
+        <div class="reflection-question-item">
+          <label class="reflection-question-label" for="ref-q2">2. Bagian materi mana yang paling mudah kamu pahami?</label>
+          <textarea id="ref-q2" class="reflection-textarea" placeholder="Sebutkan bagian yang paling mudah kamu kuasai..."></textarea>
+        </div>
+
+        <div class="reflection-question-item">
+          <label class="reflection-question-label" for="ref-q3">3. Bagian mana yang masih membuatmu bingung?</label>
+          <textarea id="ref-q3" class="reflection-textarea" placeholder="Tuliskan bagian yang masih perlu diulang atau belum jelas..."></textarea>
+        </div>
+
+        <div class="reflection-question-item">
+          <label class="reflection-question-label" for="ref-q4">4. Bagaimana penerapan dalam kehidupan sehari-hari?</label>
+          <textarea id="ref-q4" class="reflection-textarea" placeholder="Berikan contoh penggunaan statistika di sekitar kita..."></textarea>
+        </div>
+
+        <div class="reflection-question-item">
+          <div class="reflection-question-label">5. Skala pemahamanku (1 = belum paham, 5 = sangat paham)</div>
+          <div class="scale-row" id="reflection-scale-row">
+            <button type="button" class="scale-btn" data-scale="1">1</button>
+            <button type="button" class="scale-btn" data-scale="2">2</button>
+            <button type="button" class="scale-btn" data-scale="3">3</button>
+            <button type="button" class="scale-btn" data-scale="4">4</button>
+            <button type="button" class="scale-btn active" data-scale="5">5</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+          <button id="btn-back-finale-dialogue" class="pixel-btn btn-white" style="flex:1;font-size:11.5px;">◀ DIALOG</button>
+          <button id="btn-to-motivation-step" class="pixel-btn btn-red" style="flex:2;font-size:12.5px;">KIRIM REFLEKSI &amp; PESAN SINTERKLAUS ▶</button>
+        </div>
+      </div>
+
+      <!-- TAHAP C: MOTIVASI & SEMANGAT DARI SINTERKLAUS (SEBELUM HADIAH) -->
+      <div id="finale-motivation-block" class="finale-panel" style="display:none;">
+        <div class="finale-panel-title">🌟 MOTIVASI &amp; SEMANGAT DARI SINTERKLAUS</div>
+        <div class="motivation-banner-box">
+          <div class="dialogue-speaker">🎅 SINTERKLAUS MENYAPA:</div>
+          <p id="motivation-personal-text" style="font-size:13.5px;font-weight:700;line-height:1.55;"></p>
+          <div class="motivation-quote" id="motivation-encouragement-quote"></div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button id="btn-back-to-reflection" class="pixel-btn btn-white" style="flex:1;font-size:11.5px;">◀ REFLEKSI</button>
+          <button id="btn-to-gift-step" class="pixel-btn btn-gold" style="flex:2;font-size:12.5px;">LANJUT KE HADIAH SINTERKLAUS ▶</button>
+        </div>
+      </div>
+
+      <!-- TAHAP D: KOTAK HADIAH SINTERKLAUS (#scene-gift / hadiah) -->
+      <div id="finale-gift-block" class="finale-panel" style="display:none;">
+        <div class="finale-panel-title">🎁 HADIAH MALAM NATAL UNTUK PAHLAWAN DESA</div>
+        <div class="gift-stage">
+          <div class="gift-box-visual" id="gift-box-visual">
+            <div class="gift-lid" id="gift-lid"></div>
+            <div class="gift-body"></div>
+          </div>
+          <p id="gift-status-text" style="font-size:13px;font-weight:700;color:#fcfaf0;line-height:1.5;">
+            Sinterklaus menyiapkan kotak hadiah khusus atas semangat belajarmu menyalakan seluruh 5 Pos Statistika!
+          </p>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button id="btn-back-motivation" class="pixel-btn btn-white" style="flex:1;font-size:11.5px;">◀ MOTIVASI</button>
+          <button id="btn-open-gift" class="pixel-btn btn-gold" style="flex:2;font-size:13px;padding:13px;">
+            🎁 BUKA HADIAH &amp; LIHAT SERTIFIKAT
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SCENE 8: SERTIFIKAT PAHLAWAN DESA (#scene-victory)
+       ======================================================================== -->
+  <section id="scene-victory" class="scene">
+    <div class="cert-card">
+      <div class="cert-ribbon">★ SERTIFIKAT PAHLAWAN DESA ★</div>
+      <h2 class="cert-title">PAHLAWAN DESA STATISTIKA</h2>
+      <p style="font-size:13px;font-weight:700;margin-bottom:10px;line-height:1.45;">
+        Diberikan sebagai penghargaan atas ketekunan menyalakan cahaya festival malam Natal di Desa Statistika.
+      </p>
+
+      <div style="display:flex;justify-content:center;margin-bottom:10px;">
+        <div class="char-canvas-box" style="width:84px;height:84px;">
+          <canvas id="victory-char-canvas" width="64" height="64"></canvas>
+        </div>
+      </div>
+
+      <div id="victory-char-name" class="pixel-font" style="font-weight:700;font-size:13.5px;color:var(--red);margin-bottom:3px;line-height:1.35;"></div>
+      <div id="victory-explorer-meta" style="font-size:13px;font-weight:800;color:var(--green-dark);margin-bottom:10px;line-height:1.35;"></div>
+
+      <div class="pixel-box-gold" style="padding:10px;margin-bottom:10px;">
+        <div class="pixel-font" style="font-size:11px;font-weight:700;">SKOR &amp; PREDIKAT KELULUSAN</div>
+        <div id="victory-total-score" class="pixel-font" style="font-size:21px;font-weight:700;color:var(--red);margin-top:3px;">0 / 25</div>
+        <div id="victory-rank" style="font-size:13px;font-weight:800;margin-top:3px;">PREDIKAT: PAHLAWAN DESA STATISTIKA</div>
+      </div>
+
+      <div class="cert-section-heading">📊 RINCIAN PEROLEHAN TIAP POS</div>
+      <div id="victory-breakdown" style="margin-bottom:10px;"></div>
+
+      <div class="cert-section-heading">🎖️ APRESIASI &amp; CATATAN REFLEKSI</div>
+      <div class="cert-appreciation-box" id="victory-appreciation-box"></div>
+
+      <div style="display:flex;gap:8px;">
+        <button id="btn-victory-map" class="pixel-btn btn-green" style="flex:1;font-size:12px;">🗺️ KEMBALI KE PETA</button>
+        <button id="btn-reset-all" class="pixel-btn btn-red" style="flex:1;font-size:12px;">🔄 BERMAIN ULANG</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       JAVASCRIPT LENGKAP: KARAKTER PIKSEL, PETA RPG, KALKULATOR, & 25 SOAL
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         A. DATA KARAKTER PIKSEL (SINTERKLAUS + 3 PETUALANG BERANIMASI)
+         ====================================================================== */
+      const SANTA_CHARACTER = {
+        id: 'santa',
+        name: 'SINTERKLAUS',
+        emoji: '🎅',
+        role: 'Penjaga Malam Natal',
+        desc: 'Menyambut penjelajah dan menyerahkan hadiah cahaya desa.',
+        hatColor: '#c82319',
+        trimColor: '#fcfaf0',
+        skinColor: '#f5cfa0',
+        bodyColor: '#c82319',
+        accentColor: '#f7c427'
+      };
+
+      const CHARACTERS = [
+        {
+          id: 'elf',
+          name: 'PERI ELF',
+          emoji: '🧝',
+          role: 'Insinyur Kuartil',
+          desc: 'Cepat membagi deret bilangan terurut menjadi empat bagian sama besar.',
+          hatColor: '#265329',
+          trimColor: '#f7c427',
+          skinColor: '#f5cfa0',
+          bodyColor: '#265329',
+          accentColor: '#c82319'
+        },
+        {
+          id: 'reindeer',
+          name: 'RUSA RUDOLPH',
+          emoji: '🦌',
+          role: 'Penjelajah Sebaran',
+          desc: 'Hidung merahnya menerangi jangkauan, ragam, dan simpangan baku.',
+          hatColor: '#8f4f1d',
+          trimColor: '#f7c427',
+          skinColor: '#a8642c',
+          bodyColor: '#8f4f1d',
+          accentColor: '#c82319'
+        },
+        {
+          id: 'snowman',
+          name: 'MANUSIA SALJU',
+          emoji: '⛄',
+          role: 'Penjaga Frekuensi',
+          desc: 'Tenang menyusun tabel distribusi frekuensi dan data berkelompok.',
+          hatColor: '#18361b',
+          trimColor: '#c82319',
+          skinColor: '#fcfaf0',
+          bodyColor: '#fcfaf0',
+          accentColor: '#f7c427'
+        }
+      ];
+
+      /* ======================================================================
+         B. DATA KURIKULUM, MATERI + TABEL, & 25 SOAL (5 SOAL PER POS, 4 FORMAT)
+         ====================================================================== */
+      const STATIONS = [
+        {
+          id: 1,
+          shortName: 'POS 1: PEMUSATAN TUNGGAL',
+          title: 'POS 1: PONDOK PEMUSATAN TUNGGAL',
+          x: 240,
+          y: 230,
+          roofColor: '#c82319',
+          wallColor: '#f5f2d8',
+          tp: 'Menentukan dan menafsirkan ukuran pemusatan data tunggal: Mean (x̄), Modus (Mo), Median (Me), serta letak dan nilai Kuartil (Q₁, Q₂, Q₃).',
+          materiHTML: `
+            <div class="math-card">
+              <h4>1. Mean (Rata-rata Hitung / <span class="overbar">x</span>)</h4>
+              <p style="font-size:13px;line-height:1.5;">Jumlah seluruh nilai data dibagi banyaknya data (<i>n</i>).</p>
+              <div class="formula-box">
+                <span class="overbar">x</span> =
+                <span class="frac"><span>x₁ + x₂ + ... + xₙ</span><span>n</span></span> =
+                <span class="frac"><span>∑ xᵢ</span><span>n</span></span>
+              </div>
+              <table class="data-table">
+                <thead><tr><th>Contoh Data Terurut</th><th>n</th><th>Mean (x̄)</th></tr></thead>
+                <tbody><tr><td>4, 6, 8, 10, 12</td><td>5</td><td>40 ÷ 5 = 8</td></tr></tbody>
+              </table>
+            </div>
+            <div class="math-card">
+              <h4>2. Modus (Mo) &amp; Median (Me)</h4>
+              <p style="font-size:13px;line-height:1.5;">
+                • <strong>Modus (Mo):</strong> Nilai data yang paling sering muncul.<br/>
+                • <strong>Median (Me):</strong> Nilai tengah setelah data diurutkan dari terkecil ke terbesar.
+              </p>
+              <div class="formula-box">
+                Jika n ganjil: Me = data ke-<span class="frac"><span>n + 1</span><span>2</span></span><br/>
+                Jika n genap: Me = <span class="frac"><span>x<sub>(n/2)</sub> + x<sub>(n/2 + 1)</sub></span><span>2</span></span>
+              </div>
+            </div>
+            <div class="math-card">
+              <h4>3. Kuartil Data Tunggal (Q₁, Q₂, Q₃)</h4>
+              <p style="font-size:13px;line-height:1.5;">Membagi data terurut menjadi 4 bagian sama banyak: Kuartil Bawah (Q₁), Kuartil Tengah/Median (Q₂), dan Kuartil Atas (Q₃).</p>
+              <div class="formula-box">
+                Letak Qᵢ = data ke-<span class="frac"><span>i(n + 1)</span><span>4</span></span>, untuk i = 1, 2, 3
+              </div>
+            </div>
+          `,
+          questions: [
+            {
+              type: 'mcq',
+              prompt: 'Data jumlah kado yang dibungkus Peri dalam 7 hari tercatat pada tabel berikut. Berapakah Mean (x̄) jumlah kado per hari?',
+              table: {
+                headers: ['Hari', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+                rows: [['Jumlah Kado', '12', '15', '11', '18', '14', '15', '20']]
+              },
+              options: ['14', '15', '15,5', '16', '16,5'],
+              answer: 1,
+              explanation: 'Jumlah seluruh kado selama 7 hari adalah 12 + 15 + 11 + 18 + 14 + 15 + 20 = 105. Karena banyaknya data n = 7, rata-rata hitung (mean) adalah x̄ = 105 ÷ 7 = 15.'
+            },
+            {
+              type: 'mcq',
+              prompt: 'Penerapan di desa: Suhu malam Natal (°C) selama 10 malam yang sudah diurutkan adalah 2, 4, 4, 5, 6, 7, 8, 9, 10, 12. Berapakah nilai Kuartil Atas (Q₃)?',
+              options: ['7', '7,5', '8', '9', '10'],
+              answer: 3,
+              explanation: 'Data terurut (n = 10) terbagi menjadi kelompok bawah {2, 4, 4, 5, 6} dan kelompok atas {7, 8, 9, 10, 12}. Nilai tengah dari lima data pada kelompok atas adalah data ketiga kelompok atas, yaitu Q₃ = 9.'
+            },
+            {
+              type: 'tf',
+              prompt: 'Pernyataan: Pada kumpulan data {8, 6, 9, 6, 10, 8, 7}, nilai Median sama dengan 8 dan data tersebut memiliki dua modus (bimodal).',
+              answer: true,
+              explanation: 'Jika data diurutkan menjadi 6, 6, 7, 8, 8, 9, 10 (n = 7), nilai tengah (data ke-4) adalah Median = 8. Nilai 6 muncul 2 kali dan nilai 8 muncul 2 kali, sehingga data bersifat bimodal. Pernyataan ini BENAR.'
+            },
+            {
+              type: 'matching',
+              prompt: 'Pasangkan setiap ukuran statistika berikut dengan nilainya untuk data terurut: 10, 12, 14, 14, 16, 18, 20, 24.',
+              pairs: [
+                { left: 'Kuartil Bawah (Q₁)', right: '13' },
+                { left: 'Median (Q₂)', right: '15' },
+                { left: 'Mean (x̄)', right: '16' }
+              ],
+              options: ['13', '14', '15', '16', '18'],
+              explanation: 'Untuk n = 8 data, kelompok bawah {10, 12, 14, 14} memiliki median Q₁ = (12 + 14) ÷ 2 = 13. Median keseluruhan (Q₂) adalah (14 + 16) ÷ 2 = 15. Jumlah seluruh data 128 sehingga Mean x̄ = 128 ÷ 8 = 16.'
+            },
+            {
+              type: 'short',
+              prompt: 'Penerapan: Rata-rata nilai latihan 9 siswa adalah 78. Setelah nilai seorang siswa baru masuk, rata-rata 10 siswa menjadi 80. Berapakah nilai siswa baru tersebut?',
+              answer: ['98'],
+              explanation: 'Jumlah nilai 9 siswa semula adalah 9 × 78 = 702. Setelah seorang siswa masuk, jumlah nilai 10 siswa menjadi 10 × 80 = 800. Selisihnya adalah nilai siswa baru, yaitu 800 − 702 = 98.'
+            }
+          ]
+        },
+        {
+          id: 2,
+          shortName: 'POS 2: SEBARAN TUNGGAL',
+          title: 'POS 2: BENGKEL SEBARAN DATA',
+          x: 700,
+          y: 200,
+          roofColor: '#265329',
+          wallColor: '#f5f2d8',
+          tp: 'Menghitung ukuran penyebaran data tunggal: Jangkauan (R), Hamparan (H), Simpangan Kuartil (Qd), Simpangan Rata-Rata (SR), Ragam (s²), dan Simpangan Baku (s).',
+          materiHTML: `
+            <div class="math-card">
+              <h4>1. Jangkauan (R), Hamparan (H), &amp; Simpangan Kuartil (Qd)</h4>
+              <div class="formula-box">
+                • Jangkauan: R = x<sub>maks</sub> − x<sub>min</sub><br/>
+                • Hamparan: H = Q₃ − Q₁<br/>
+                • Simpangan Kuartil: Q<sub>d</sub> = <span class="frac"><span>1</span><span>2</span></span>(Q₃ − Q₁)
+              </div>
+            </div>
+            <div class="math-card">
+              <h4>2. Simpangan Rata-Rata (SR)</h4>
+              <div class="formula-box">
+                SR = <span class="frac"><span>∑ |xᵢ − <span class="overbar">x</span>|</span><span>n</span></span>
+              </div>
+              <table class="data-table">
+                <thead><tr><th>Data (xᵢ)</th><th>Selisih |xᵢ − 8|</th><th>SR (n = 5)</th></tr></thead>
+                <tbody><tr><td>6, 7, 8, 9, 10</td><td>2 + 1 + 0 + 1 + 2 = 6</td><td>6 ÷ 5 = 1,2</td></tr></tbody>
+              </table>
+            </div>
+            <div class="math-card">
+              <h4>3. Ragam / Varians (s²) &amp; Simpangan Baku (s)</h4>
+              <div class="formula-box">
+                s² = <span class="frac"><span>∑ (xᵢ − <span class="overbar">x</span>)²</span><span>n</span></span> &nbsp;&nbsp;dan&nbsp;&nbsp; s = √(s²)
+              </div>
+            </div>
+          `,
+          questions: [
+            {
+              type: 'mcq',
+              prompt: 'Penerapan: Berat 5 paket kado (kg) dicatat sebagai 4, 6, 8, 10, dan 12. Berapakah Simpangan Rata-Rata (SR) berat paket tersebut?',
+              options: ['1,8', '2', '2,4', '3', '3,2'],
+              answer: 2,
+              explanation: 'Mean data adalah x̄ = (4 + 6 + 8 + 10 + 12) ÷ 5 = 40 ÷ 5 = 8. Jumlah jarak mutlak tiap datum ke mean adalah |4−8| + |6−8| + |8−8| + |10−8| + |12−8| = 4 + 2 + 0 + 2 + 4 = 12, sehingga SR = 12 ÷ 5 = 2,4.'
+            },
+            {
+              type: 'mcq',
+              prompt: 'Skor 5 tim lomba salju adalah 5, 7, 8, 9, dan 11. Berapakah nilai Ragam (s²) dari data tersebut?',
+              options: ['2', '2,5', '3,5', '4', '16'],
+              answer: 3,
+              explanation: 'Mean data adalah x̄ = (5 + 7 + 8 + 9 + 11) ÷ 5 = 40 ÷ 5 = 8. Jumlah kuadrat selisih tiap data terhadap mean adalah (5−8)² + (7−8)² + (8−8)² + (9−8)² + (11−8)² = 9 + 1 + 0 + 1 + 9 = 20. Dengan n = 5, ragamnya s² = 20 ÷ 5 = 4.'
+            },
+            {
+              type: 'tf',
+              prompt: 'Pernyataan: Jika setiap nilai dalam suatu data ditambah dengan konstanta 10, maka nilai Jangkauan (R) dan Simpangan Baku (s) ikut bertambah 10.',
+              answer: false,
+              explanation: 'Menambah setiap datum dengan konstanta hanya menggeser posisi data tanpa mengubah jarak antar datum. Ukuran penyebaran seperti R, H, Qd, SR, s², dan s tidak berubah. Pernyataan ini SALAH.'
+            },
+            {
+              type: 'matching',
+              prompt: 'Pasangkan ukuran penyebaran berikut untuk data terurut: 10, 12, 14, 16, 18, 20, 22.',
+              pairs: [
+                { left: 'Jangkauan (R)', right: '12' },
+                { left: 'Hamparan (H)', right: '8' },
+                { left: 'Simpangan Kuartil (Qd)', right: '4' }
+              ],
+              options: ['4', '6', '8', '10', '12'],
+              explanation: 'Untuk n = 7 data terurut, jangkauan R = 22 − 10 = 12. Kuartil bawah Q₁ = 12 dan kuartil atas Q₃ = 20, sehingga hamparan H = 20 − 12 = 8 dan simpangan kuartil Qd = ½ × 8 = 4.'
+            },
+            {
+              type: 'short',
+              prompt: 'Diketahui data: 6, 8, 8, 10, 13. Jika seluruh nilai data dikalikan 2, berapakah Jangkauan (R) dari data yang baru?',
+              answer: ['14'],
+              explanation: 'Jangkauan awal adalah R = 13 − 6 = 7. Ketika setiap datum dikalikan 2, jangkauan ikut terkalikan 2 sehingga menjadi 2 × 7 = 14.'
+            }
+          ]
+        },
+        {
+          id: 3,
+          shortName: 'POS 3: FREKUENSI RATAAN',
+          title: 'POS 3: MENARA FREKUENSI RATAAN',
+          x: 1140,
+          y: 250,
+          roofColor: '#f7c427',
+          wallColor: '#f5f2d8',
+          tp: 'Menentukan Mean (x̄) dan Modus (Mo) pada data tunggal berfrekuensi (tabel distribusi frekuensi data tunggal).',
+          materiHTML: `
+            <div class="math-card">
+              <h4>1. Mean Data Berfrekuensi (<span class="overbar">x</span>)</h4>
+              <div class="formula-box">
+                <span class="overbar">x</span> = <span class="frac"><span>∑ (fᵢ · xᵢ)</span><span>∑ fᵢ</span></span>
+              </div>
+              <table class="data-table">
+                <thead><tr><th>Nilai (xᵢ)</th><th>Frekuensi (fᵢ)</th><th>fᵢ · xᵢ</th></tr></thead>
+                <tbody>
+                  <tr><td>10</td><td>2</td><td>20</td></tr>
+                  <tr><td>20</td><td>3</td><td>60</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="math-card">
+              <h4>2. Modus Data Berfrekuensi (Mo)</h4>
+              <p style="font-size:13px;line-height:1.5;">Nilai data (<i>xᵢ</i>) yang memiliki frekuensi (<i>fᵢ</i>) paling besar adalah <strong>Modus (Mo)</strong>.</p>
+              <div class="formula-box">Mo = xᵢ dengan nilai fᵢ terbesar</div>
+            </div>
+          `,
+          questions: [
+            {
+              type: 'mcq',
+              prompt: 'Penerapan: Tabel berikut menunjukkan jumlah lonceng Natal yang terpasang pada beberapa pohon cemara. Berapakah Mean (x̄) jumlah lonceng per pohon?',
+              table: {
+                headers: ['Jumlah Lonceng (xᵢ)', '2', '3', '4', '5'],
+                rows: [['Banyak Pohon (fᵢ)', '3', '5', '8', '4']]
+              },
+              options: ['3,4', '3,5', '3,65', '3,8', '4,0'],
+              answer: 2,
+              explanation: 'Hitung ∑(fᵢ·xᵢ) = (3×2) + (5×3) + (8×4) + (4×5) = 6 + 15 + 32 + 20 = 73. Total pohon ∑fᵢ = 3 + 5 + 8 + 4 = 20, sehingga Mean x̄ = 73 ÷ 20 = 3,65.'
+            },
+            {
+              type: 'mcq',
+              prompt: 'Perhatikan tabel nilai kuis berikut (n = 35). Berapakah selisih antara Modus dan Median dari data tersebut?',
+              table: {
+                headers: ['Nilai (xᵢ)', '60', '70', '80', '90', '100'],
+                rows: [['Frekuensi (fᵢ)', '4', '7', '12', '9', '3']]
+              },
+              options: ['0', '5', '10', '15', '20'],
+              answer: 0,
+              explanation: 'Frekuensi tertinggi adalah f = 12 pada x = 80 (Modus = 80). Untuk n = 35, median berada pada data ke-18. Dengan frekuensi kumulatif 4, 11, 23, 32, 35, data ke-12 sampai ke-23 bernilai 80 (Median = 80), sehingga selisihnya 80 − 80 = 0.'
+            },
+            {
+              type: 'tf',
+              prompt: 'Pernyataan: Jika dalam tabel frekuensi nilai x = [5, 6, 7, 8] memiliki frekuensi f = [2, 6, 6, 4], maka Modus tunggal data tersebut adalah 6.',
+              answer: false,
+              explanation: 'Frekuensi tertinggi 6 muncul pada dua nilai sekaligus, yaitu x = 6 dan x = 7. Data ini memiliki dua modus (bimodal), bukan modus tunggal 6. Pernyataan ini SALAH.'
+            },
+            {
+              type: 'matching',
+              prompt: 'Pasangkan komponen perhitungan tabel frekuensi berikut untuk x = [10, 20, 30] dengan f = [4, 10, 6].',
+              pairs: [
+                { left: 'Jumlah Frekuensi (∑fᵢ)', right: '20' },
+                { left: 'Jumlah Hasil Kali (∑fᵢ·xᵢ)', right: '420' },
+                { left: 'Mean (x̄)', right: '21' }
+              ],
+              options: ['20', '21', '25', '30', '420'],
+              explanation: 'Total frekuensi ∑fᵢ = 4 + 10 + 6 = 20. Jumlah perkalian ∑(fᵢ·xᵢ) = (4×10) + (10×20) + (6×30) = 40 + 200 + 180 = 420, sehingga Mean x̄ = 420 ÷ 20 = 21.'
+            },
+            {
+              type: 'short',
+              prompt: 'Tabel nilai memiliki x = [6, 7, 8, 9] dan frekuensi f = [3, p, 5, 2]. Jika rata-rata (Mean) data tersebut adalah 7,5, berapakah nilai p?',
+              answer: ['2'],
+              explanation: 'Dari rumus mean, 7,5 = (18 + 7p + 40 + 18) ÷ (10 + p) = (76 + 7p) ÷ (10 + p). Kalikan silang: 75 + 7,5p = 76 + 7p, sehingga 0,5p = 1 dan diperoleh p = 2.'
+            }
+          ]
+        },
+        {
+          id: 4,
+          shortName: 'POS 4: KUARTIL TABEL',
+          title: 'POS 4: KASTIL KUARTIL TABEL',
+          x: 340,
+          y: 780,
+          roofColor: '#c82319',
+          wallColor: '#e5e8e3',
+          tp: 'Menentukan Median (Me) dan Kuartil (Q₁, Q₂, Q₃) dari tabel distribusi frekuensi data tunggal menggunakan frekuensi kumulatif (fk).',
+          materiHTML: `
+            <div class="math-card">
+              <h4>1. Langkah Menentukan Kuartil pada Tabel Tunggal</h4>
+              <p style="font-size:13px;line-height:1.5;">
+                1. Hitung <strong>Frekuensi Kumulatif (fₖ)</strong> dari baris atas ke bawah.<br/>
+                2. Tentukan letak datum menggunakan rumus kuartil data tunggal.
+              </p>
+              <div class="formula-box">
+                • Letak Q₁ = data ke-<span class="frac"><span>1(n + 1)</span><span>4</span></span><br/>
+                • Letak Q₂ (Median) = data ke-<span class="frac"><span>n + 1</span><span>2</span></span><br/>
+                • Letak Q₃ = data ke-<span class="frac"><span>3(n + 1)</span><span>4</span></span>
+              </div>
+              <table class="data-table">
+                <thead><tr><th>Nilai (xᵢ)</th><th>fᵢ</th><th>fₖ (Kumulatif)</th></tr></thead>
+                <tbody>
+                  <tr><td>5</td><td>3</td><td>3</td></tr>
+                  <tr><td>7</td><td>5</td><td>8</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `,
+          questions: [
+            {
+              type: 'mcq',
+              prompt: 'Perhatikan tabel distribusi nilai berikut (total n = 21). Berapakah nilai Kuartil Bawah (Q₁)?',
+              table: {
+                headers: ['Nilai (xᵢ)', '4', '5', '6', '7', '8'],
+                rows: [
+                  ['Frekuensi (fᵢ)', '2', '4', '7', '5', '3'],
+                  ['Frekuensi Kumulatif (fₖ)', '2', '6', '13', '18', '21']
+                ]
+              },
+              options: ['4', '5', '5,5', '6', '7'],
+              answer: 1,
+              explanation: 'Letak Q₁ adalah data ke-1(21 + 1) ÷ 4 = data ke-5,5 (rata-rata data ke-5 dan ke-6). Dari tabel frekuensi kumulatif (fk), data ke-3 sampai ke-6 berada pada baris x = 5, sehingga Q₁ = 5.'
+            },
+            {
+              type: 'mcq',
+              prompt: 'Berdasarkan tabel pada soal sebelumnya (x = [4, 5, 6, 7, 8], f = [2, 4, 7, 5, 3], n = 21), berapakah nilai Kuartil Atas (Q₃)?',
+              options: ['5,5', '6', '6,5', '7', '8'],
+              answer: 3,
+              explanation: 'Letak Q₃ adalah data ke-3(21 + 1) ÷ 4 = data ke-16,5 (rata-rata data ke-16 dan ke-17). Berdasarkan frekuensi kumulatif fk = [2, 6, 13, 18, 21], data ke-14 sampai ke-18 berada pada baris x = 7, sehingga Q₃ = 7.'
+            },
+            {
+              type: 'tf',
+              prompt: 'Pernyataan: Diberikan tabel x = [10, 20, 30, 40] dengan f = [5, 5, 5, 5] (n = 20). Nilai Median (Q₂) dari tabel tersebut adalah 25.',
+              answer: true,
+              explanation: 'Karena n = 20 (genap), median adalah rata-rata data ke-10 dan ke-11. Dari frekuensi kumulatif fk = [5, 10, 15, 20], data ke-10 bernilai 20 dan data ke-11 bernilai 30, sehingga Median = (20 + 30) ÷ 2 = 25. Pernyataan ini BENAR.'
+            },
+            {
+              type: 'matching',
+              prompt: 'Pasangkan ukuran letak berikut untuk tabel: x = [50, 60, 70, 80] dengan f = [3, 4, 5, 3] (n = 15).',
+              pairs: [
+                { left: 'Kuartil Bawah (Q₁)', right: '60' },
+                { left: 'Median (Q₂)', right: '70' },
+                { left: 'Hamparan (H)', right: '10' }
+              ],
+              options: ['10', '20', '50', '60', '70'],
+              explanation: 'Frekuensi kumulatif fk = [3, 7, 12, 15]. Letak Q₁ = 16 ÷ 4 = data ke-4 (bernilai 60), Q₂ = 16 ÷ 2 = data ke-8 (bernilai 70), dan Q₃ = 48 ÷ 4 = data ke-12 (bernilai 70), sehingga H = 70 − 60 = 10.'
+            },
+            {
+              type: 'short',
+              prompt: 'Tabel skor memiliki x = [5, 6, 7, 8, 9] dan frekuensi f = [2, 3, 6, 4, 1]. Berapakah nilai Median (Me) tabel tersebut?',
+              answer: ['7'],
+              explanation: 'Total frekuensi n = 2 + 3 + 6 + 4 + 1 = 16, sehingga median adalah rata-rata data ke-8 dan ke-9. Dengan fk = [2, 5, 11, 15, 16], data ke-6 sampai ke-11 bernilai 7, maka Median = 7.'
+            }
+          ]
+        },
+        {
+          id: 5,
+          shortName: 'POS 5: DATA BERKELOMPOK',
+          title: 'POS 5: ISTANA DATA BERKELOMPOK',
+          x: 1020,
+          y: 780,
+          roofColor: '#265329',
+          wallColor: '#fcfaf0',
+          tp: 'Menentukan ukuran pemusatan dan letak pada data berkelompok: Mean (x̄), Modus (Mo), Median (Me), Kuartil (Qᵢ), dan Desil (Dᵢ).',
+          materiHTML: `
+            <div class="math-card">
+              <h4>1. Mean Data Berkelompok (<span class="overbar">x</span>)</h4>
+              <div class="formula-box">
+                <span class="overbar">x</span> = <span class="frac"><span>∑ (fᵢ · xᵢ)</span><span>∑ fᵢ</span></span>, dengan xᵢ = <span class="frac"><span>batas bawah + batas atas</span><span>2</span></span>
+              </div>
+              <table class="data-table">
+                <thead><tr><th>Kelas Interval</th><th>Titik Tengah (xᵢ)</th><th>Frekuensi (fᵢ)</th></tr></thead>
+                <tbody>
+                  <tr><td>41–50</td><td>45,5</td><td>4</td></tr>
+                  <tr><td>51–60</td><td>55,5</td><td>6</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="math-card">
+              <h4>2. Modus Data Berkelompok (Mo)</h4>
+              <div class="formula-box">
+                Mo = L + <span class="frac"><span>d₁</span><span>d₁ + d₂</span></span> · p
+              </div>
+              <p style="font-size:12.5px;line-height:1.5;">
+                • <strong>L:</strong> Tepi bawah kelas modus (batas bawah − 0,5)<br/>
+                • <strong>d₁ / d₂:</strong> Selisih frekuensi kelas modus dengan kelas sebelumnya / sesudahnya<br/>
+                • <strong>p:</strong> Panjang kelas interval
+              </p>
+            </div>
+            <div class="math-card">
+              <h4>3. Median (Me), Kuartil (Qᵢ), &amp; Desil (Dᵢ) Data Berkelompok</h4>
+              <div class="formula-box">
+                • Me = L + <span class="frac"><span>½n − fₖ</span><span>f<sub>me</sub></span></span> · p<br/>
+                • Qᵢ = L + <span class="frac"><span>(i/4)n − fₖ</span><span>f<sub>Qi</sub></span></span> · p &nbsp;(i = 1, 2, 3)<br/>
+                • Dᵢ = L + <span class="frac"><span>(i/10)n − fₖ</span><span>f<sub>Di</sub></span></span> · p &nbsp;(i = 1, 2, ..., 9)
+              </div>
+            </div>
+          `,
+          questions: [
+            {
+              type: 'mcq',
+              prompt: 'Perhatikan tabel distribusi data berkelompok berikut. Berapakah nilai Modus (Mo) dari data tersebut?',
+              table: {
+                headers: ['Interval Kelas', '41–50', '51–60', '61–70', '71–80'],
+                rows: [['Frekuensi (fᵢ)', '4', '6', '10', '4']]
+              },
+              options: ['63,5', '64,5', '65', '65,5', '66'],
+              answer: 1,
+              explanation: 'Kelas modus adalah [61–70] dengan frekuensi terbesar f = 10. Tepi bawah L = 61 − 0,5 = 60,5, panjang kelas p = 10, d₁ = 10 − 6 = 4, dan d₂ = 10 − 4 = 6. Maka Mo = 60,5 + (4 ÷ (4 + 6)) × 10 = 64,5.'
+            },
+            {
+              type: 'mcq',
+              prompt: 'Penerapan: Tabel berikut mencatat tinggi pohon cemara di hutan desa (n = 30). Berapakah nilai Median (Me)?',
+              table: {
+                headers: ['Tinggi (cm)', '101–110', '111–120', '121–130', '131–140'],
+                rows: [['Frekuensi (fᵢ)', '3', '7', '12', '8']]
+              },
+              options: ['123,5', '124,25', '124,67', '125,0', '125,5'],
+              answer: 2,
+              explanation: 'Letak median berada pada ½n = ½(30) = data ke-15. Frekuensi kumulatif sebelum kelas [121–130] adalah fk = 3 + 7 = 10, dengan f_me = 12, tepi bawah L = 120,5, dan p = 10. Diperoleh Me = 120,5 + ((15 − 10) ÷ 12) × 10 = 124,67.'
+            },
+            {
+              type: 'tf',
+              prompt: 'Pernyataan: Pada tabel [21–25: f=4], [26–30: f=8], [31–35: f=8] (n = 20), nilai Desil ke-6 (D₆) tepat sama dengan 30,5.',
+              answer: true,
+              explanation: 'Letak D₆ adalah (6 ÷ 10) × 20 = data ke-12. Frekuensi kumulatif hingga kelas [26–30] adalah 4 + 8 = 12, dengan fk sebelumnya = 4, f = 8, L = 25,5, dan p = 5. Diperoleh D₆ = 25,5 + ((12 − 4) ÷ 8) × 5 = 30,5. Pernyataan ini BENAR.'
+            },
+            {
+              type: 'matching',
+              prompt: 'Pasangkan nilai statistika berikut untuk tabel: [31–40: f=5], [41–50: f=10], [51–60: f=5] (n = 20).',
+              pairs: [
+                { left: 'Mean (x̄)', right: '45,5' },
+                { left: 'Kuartil Bawah (Q₁)', right: '40,5' },
+                { left: 'Kuartil Atas (Q₃)', right: '50,5' }
+              ],
+              options: ['40,5', '45,0', '45,5', '50,5', '55,5'],
+              explanation: 'Titik tengah kelas berturut-turut 35,5; 45,5; dan 55,5 dengan frekuensi simetris (5, 10, 5), sehingga Mean x̄ = 45,5. Letak Q₁ = ¼(20) = data ke-5 (Q₁ = 40,5) dan letak Q₃ = ¾(20) = data ke-15 (Q₃ = 50,5).'
+            },
+            {
+              type: 'short',
+              prompt: 'Tabel berkelompok memiliki [11–20: f=2], [21–30: f=5], [31–40: f=3] (n = 10). Hitunglah nilai Mean (x̄) dari data tersebut!',
+              answer: ['26,5', '26.5'],
+              explanation: 'Titik tengah kelas adalah x₁ = 15,5; x₂ = 25,5; dan x₃ = 35,5. Jumlah ∑(fᵢ·xᵢ) = (2×15,5) + (5×25,5) + (3×35,5) = 31 + 127,5 + 106,5 = 265. Membaginya dengan n = 10 menghasilkan Mean x̄ = 265 ÷ 10 = 26,5.'
+            }
+          ]
+        }
+      ];
+
+      /* ======================================================================
+         C. STATE PERMAINAN & PENYIMPANAN LOKAL
+         ====================================================================== */
+      const STORAGE_KEY = 'christmas_math_adv_v6';
+
+      const state = {
+        selectedCharId: 'elf',
+        playerName: '',
+        playerClass: '',
+        reflection: {
+          q1: '',
+          q2: '',
+          q3: '',
+          q4: '',
+          scale: 5
+        },
+        stationScores: [0, 0, 0, 0, 0],
+        stationPassed: [false, false, false, false, false],
+        activeStationIdx: 0,
+        activeTab: 'materi',
+        quiz: {
+          qIdx: 0,
+          answers: [null, null, null, null, null],
+          checked: [false, false, false, false, false],
+          isCorrect: [false, false, false, false, false],
+          completedRun: false
+        },
+        player: {
+          x: 180,
+          y: 350,
+          speed: 4.2,
+          moving: false,
+          animTick: 0
+        },
+        keys: { up: false, down: false, left: false, right: false },
+        nearStationIdx: -1,
+        snowflakes: []
+      };
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.selectedCharId && CHARACTERS.some(c => c.id === parsed.selectedCharId)) {
+              state.selectedCharId = parsed.selectedCharId;
+            }
+            if (typeof parsed.playerName === 'string') {
+              state.playerName = parsed.playerName;
+            }
+            if (typeof parsed.playerClass === 'string') {
+              state.playerClass = parsed.playerClass;
+            }
+            if (parsed.reflection && typeof parsed.reflection === 'object') {
+              state.reflection = {
+                q1: String(parsed.reflection.q1 || ''),
+                q2: String(parsed.reflection.q2 || ''),
+                q3: String(parsed.reflection.q3 || ''),
+                q4: String(parsed.reflection.q4 || ''),
+                scale: [1, 2, 3, 4, 5].includes(Number(parsed.reflection.scale)) ? Number(parsed.reflection.scale) : 5
+              };
+            }
+            if (Array.isArray(parsed.stationScores) && parsed.stationScores.length === 5) {
+              state.stationScores = parsed.stationScores;
+            }
+            if (Array.isArray(parsed.stationPassed) && parsed.stationPassed.length === 5) {
+              state.stationPassed = parsed.stationPassed;
+            }
+          }
+        } catch (e) {
+          // Abaikan jika storage diblokir
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            selectedCharId: state.selectedCharId,
+            playerName: state.playerName.trim(),
+            playerClass: state.playerClass.trim(),
+            reflection: {
+              q1: state.reflection.q1.trim(),
+              q2: state.reflection.q2.trim(),
+              q3: state.reflection.q3.trim(),
+              q4: state.reflection.q4.trim(),
+              scale: state.reflection.scale
+            },
+            stationScores: state.stationScores,
+            stationPassed: state.stationPassed
+          }));
+        } catch (e) {
+          // Abaikan jika storage diblokir
+        }
+      }
+
+      function syncExplorerUI() {
+        const nameInput = document.getElementById('inp-player-name');
+        const classInput = document.getElementById('inp-player-class');
+        if (nameInput && nameInput.value !== state.playerName) {
+          nameInput.value = state.playerName;
+        }
+        if (classInput && classInput.value !== state.playerClass) {
+          classInput.value = state.playerClass;
+        }
+
+        const cleanName = state.playerName.trim();
+        const cleanClass = state.playerClass.trim();
+        const ch = CHARACTERS.find(c => c.id === state.selectedCharId) || CHARACTERS[0];
+
+        const prevName = document.getElementById('preview-explorer-name');
+        const prevClass = document.getElementById('preview-explorer-class');
+        if (prevName) prevName.textContent = cleanName ? `${ch.emoji} ${cleanName}` : 'Belum Diisi';
+        if (prevClass) prevClass.textContent = `Kelas: ${cleanClass || 'Belum Diisi'} • ${ch.name}`;
+
+        const dName = document.getElementById('dialogue-player-name-tag');
+        const dClass = document.getElementById('dialogue-player-class-tag');
+        if (dName) dName.textContent = `${ch.emoji} ${cleanName || ch.name}`;
+        if (dClass) dClass.textContent = cleanClass ? `Kelas: ${cleanClass}` : 'Kelas: -';
+
+        const fName = document.getElementById('finale-player-name-tag');
+        const fClass = document.getElementById('finale-player-class-tag');
+        if (fName) fName.textContent = `${ch.emoji} ${cleanName || ch.name}`;
+        if (fClass) fClass.textContent = cleanClass ? `Kelas: ${cleanClass}` : 'Kelas: -';
+      }
+
+      function isStationUnlocked(idx) {
+        if (idx === 0) return true;
+        return state.stationPassed[idx - 1] === true;
+      }
+
+      /* ======================================================================
+         D. HELPER TOAST & NAVIGASI SCENE
+         ====================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('pixel-toast');
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.style.display = 'none';
+        }, 2800);
+      }
+
+      function showScene(sceneId) {
+        document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(sceneId);
+        if (target) target.classList.add('active');
+
+        if (sceneId === 'scene-map') {
+          updateMapHUD();
+          resizeGameCanvas();
+        } else if (sceneId === 'scene-finale') {
+          enterFinaleStage();
+        } else if (sceneId === 'scene-victory') {
+          renderVictoryScreen();
+        }
+      }
+
+      /* ======================================================================
+         E. RENDER PIXEL ART KARAKTER & COVER
+         ====================================================================== */
+      function drawPixelCharacter(ctx, charObj, cx, cy, scale, frame) {
+        const s = scale;
+        const bob = frame % 2 === 1 ? -s : 0;
+
+        ctx.save();
+        ctx.translate(Math.round(cx), Math.round(cy + bob));
+
+        ctx.fillStyle = '#09140a';
+        ctx.fillRect(-5 * s, 6 * s, 10 * s, 2 * s);
+
+        ctx.fillStyle = '#18361b';
+        const legOffset = frame % 2 === 1 ? s : 0;
+        ctx.fillRect(-3 * s, 4 * s - legOffset, 2 * s, 3 * s);
+        ctx.fillRect(1 * s, 4 * s, 2 * s, 3 * s);
+
+        ctx.fillStyle = charObj.bodyColor;
+        ctx.fillRect(-4 * s, -1 * s, 8 * s, 5 * s);
+
+        ctx.fillStyle = charObj.accentColor;
+        ctx.fillRect(-4 * s, 1 * s, 8 * s, 1 * s);
+        if (charObj.id === 'snowman') {
+          ctx.fillStyle = '#18361b';
+          ctx.fillRect(-1 * s, 0, 2 * s, 1 * s);
+          ctx.fillRect(-1 * s, 2 * s, 2 * s, 1 * s);
+        }
+
+        ctx.fillStyle = charObj.skinColor;
+        ctx.fillRect(-3 * s, -5 * s, 6 * s, 4 * s);
+
+        ctx.fillStyle = '#18361b';
+        ctx.fillRect(-2 * s, -4 * s, 1 * s, 1 * s);
+        ctx.fillRect(1 * s, -4 * s, 1 * s, 1 * s);
+
+        if (charObj.id === 'santa') {
+          ctx.fillStyle = '#fcfaf0';
+          ctx.fillRect(-3 * s, -2 * s, 6 * s, 2 * s);
+        } else if (charObj.id === 'reindeer') {
+          ctx.fillStyle = '#c82319';
+          ctx.fillRect(-1 * s, -3 * s, 2 * s, 1 * s);
+          ctx.fillStyle = '#f7c427';
+          ctx.fillRect(-4 * s, -8 * s, 1 * s, 3 * s);
+          ctx.fillRect(3 * s, -8 * s, 1 * s, 3 * s);
+        } else if (charObj.id === 'snowman') {
+          ctx.fillStyle = '#f7c427';
+          ctx.fillRect(0, -3 * s, 3 * s, 1 * s);
+        }
+
+        if (charObj.id !== 'reindeer') {
+          ctx.fillStyle = charObj.trimColor;
+          ctx.fillRect(-4 * s, -6 * s, 8 * s, 1 * s);
+          ctx.fillStyle = charObj.hatColor;
+          ctx.fillRect(-3 * s, -8 * s, 6 * s, 2 * s);
+          ctx.fillRect(-2 * s, -9 * s, 4 * s, 1 * s);
+        }
+
+        ctx.restore();
+      }
+
+      function renderCoverArt() {
+        const cvs = document.getElementById('cover-canvas');
+        if (!cvs) return;
+        const ctx = cvs.getContext('2d');
+        const W = cvs.width;
+        const H = cvs.height;
+
+        ctx.fillStyle = '#0f2312';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = '#f7c427';
+        const stars = [[30, 22], [85, 14], [145, 32], [295, 18], [355, 28], [410, 16], [195, 15]];
+        stars.forEach(([sx, sy]) => ctx.fillRect(sx, sy, 4, 4));
+
+        ctx.fillStyle = '#f5f2d8';
+        ctx.fillRect(370, 20, 22, 22);
+        ctx.fillStyle = '#0f2312';
+        ctx.fillRect(378, 20, 16, 16);
+
+        ctx.fillStyle = '#e5e8e3';
+        ctx.fillRect(0, 110, W, 30);
+        ctx.fillStyle = '#fcfaf0';
+        ctx.fillRect(0, 110, W, 6);
+
+        const tx = 220;
+        ctx.fillStyle = '#8f4f1d';
+        ctx.fillRect(tx - 8, 90, 16, 20);
+        ctx.fillStyle = '#265329';
+        ctx.fillRect(tx - 34, 74, 68, 18);
+        ctx.fillRect(tx - 26, 56, 52, 18);
+        ctx.fillRect(tx - 16, 38, 32, 18);
+        ctx.fillRect(tx - 8, 24, 16, 14);
+        ctx.fillStyle = '#f7c427';
+        ctx.fillRect(tx - 5, 14, 10, 10);
+        ctx.fillStyle = '#c82319';
+        ctx.fillRect(tx - 18, 80, 5, 5);
+        ctx.fillRect(tx + 12, 64, 5, 5);
+
+        const positions = [68, 145, 295, 372];
+        const allCoverChars = [SANTA_CHARACTER, ...CHARACTERS];
+        allCoverChars.forEach((ch, i) => {
+          drawPixelCharacter(ctx, ch, positions[i], 94, 3, i % 2);
+        });
+      }
+
+      /* ======================================================================
+         F. RENDER PEMILIHAN KARAKTER, DIALOG SINTERKLAUS, & TUJUAN BELAJAR
+         ====================================================================== */
+      const charCanvases = [];
+
+      function initCharacterSelection() {
+        const grid = document.getElementById('char-grid');
+        grid.innerHTML = '';
+        charCanvases.length = 0;
+
+        CHARACTERS.forEach(ch => {
+          const card = document.createElement('div');
+          card.className = 'char-card' + (state.selectedCharId === ch.id ? ' selected' : '');
+          card.dataset.charId = ch.id;
+
+          card.innerHTML = `
+            <div class="char-card-badge">${state.selectedCharId === ch.id ? '✓ TERPILIH' : 'PILIH'}</div>
+            <div class="char-canvas-box"><canvas width="64" height="64"></canvas></div>
+            <div class="char-name">${ch.emoji} ${ch.name}</div>
+            <div class="char-role">${ch.role}</div>
+            <div class="char-desc">${ch.desc}</div>
+          `;
+
+          card.addEventListener('click', () => {
+            state.selectedCharId = ch.id;
+            saveProgress();
+            syncExplorerUI();
+            document.querySelectorAll('.char-card').forEach(c => {
+              const active = c.dataset.charId === ch.id;
+              c.classList.toggle('selected', active);
+              c.querySelector('.char-card-badge').textContent = active ? '✓ TERPILIH' : 'PILIH';
+            });
+          });
+
+          grid.appendChild(card);
+          charCanvases.push({
+            canvas: card.querySelector('canvas'),
+            charObj: ch
+          });
+        });
+      }
+
+      function initTPList() {
+        const container = document.getElementById('tp-list-container');
+        container.innerHTML = STATIONS.map(st => {
+          const unlocked = isStationUnlocked(st.id - 1);
+          const passed = state.stationPassed[st.id - 1];
+          const badge = passed
+            ? `✅ LULUS (${state.stationScores[st.id - 1]}/5)`
+            : unlocked
+              ? '🔓 TERBUKA'
+              : '🔒 TERKUNCI';
+          return `
+            <div class="tp-item">
+              <div class="tp-item-head">
+                <span>${st.title}</span>
+                <span style="color:#18361b;white-space:nowrap;">${badge}</span>
+              </div>
+              <p><strong>Tujuan Pembelajaran:</strong> ${st.tp}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      let dialogueStep = 0;
+
+      function getDialogueLines() {
+        const ch = CHARACTERS.find(c => c.id === state.selectedCharId) || CHARACTERS[0];
+        const cleanName = state.playerName.trim() || ch.name;
+        const cleanClass = state.playerClass.trim() ? ` dari kelas ${state.playerClass.trim()}` : '';
+        return [
+          {
+            speaker: '🎅 SINTERKLAUS',
+            text: `Selamat datang, ${cleanName}${cleanClass}! Malam Natal di Desa Statistika sedang membutuhkan bantuanmu. Cahaya festival di lima pos perlu dinyalakan kembali dengan menyelesaikan tantangan Statistika dari Pos 1 hingga Pos 5.`
+          },
+          {
+            speaker: `${ch.emoji} ${ch.name}`,
+            text: `Siap, Sinterklaus! Aku akan berjalan menjelajahi desa, membaca materi, memanfaatkan kalkulator tiap pos, dan meraih minimal 3 dari 5 jawaban benar di setiap pos.`
+          },
+          {
+            speaker: '🎅 SINTERKLAUS',
+            text: `Bagus sekali! Sebelum kamu berkeliling desa, mari kita simak dulu Tujuan Pembelajaran setiap pos dan Aturan Permainan.`
+          }
+        ];
+      }
+
+      function renderDialogueStep() {
+        const lines = getDialogueLines();
+        if (dialogueStep < 0) dialogueStep = 0;
+        if (dialogueStep >= lines.length) dialogueStep = lines.length - 1;
+
+        const current = lines[dialogueStep];
+        document.getElementById('dialogue-speaker-label').textContent = `${current.speaker}:`;
+        document.getElementById('dialogue-line-text').textContent = current.text;
+        document.getElementById('dialogue-step-counter').textContent = `DIALOG ${dialogueStep + 1} / ${lines.length}`;
+      }
+
+      /* ======================================================================
+         G. KANVAS PETA DESA RPG (1400 x 1050) & MINI-MAP RADAR
+         ====================================================================== */
+      const WORLD_W = 1400;
+      const WORLD_H = 1050;
+      const gameCanvas = document.getElementById('game-canvas');
+      const gCtx = gameCanvas.getContext('2d');
+      const miniCanvas = document.getElementById('minimap-canvas');
+      const mCtx = miniCanvas.getContext('2d');
+
+      for (let i = 0; i < 65; i++) {
+        state.snowflakes.push({
+          x: Math.random() * WORLD_W,
+          y: Math.random() * WORLD_H,
+          size: i % 3 === 0 ? 4 : 3,
+          vy: 0.7 + (i % 4) * 0.35,
+          vx: (i % 2 === 0 ? 0.3 : -0.3)
+        });
+      }
+
+      const MAP_TREES = [
+        [95, 115], [470, 120], [920, 115], [1310, 130],
+        [110, 520], [520, 480], [880, 490], [1290, 530],
+        [120, 920], [670, 930], [1280, 920], [690, 620]
+      ];
+
+      function resizeGameCanvas() {
+        const parent = document.getElementById('scene-map');
+        if (!parent) return;
+        const rect = parent.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          gameCanvas.width = Math.floor(rect.width);
+          gameCanvas.height = Math.floor(rect.height);
+        }
+      }
+
+      function updateMapHUD() {
+        const ch = CHARACTERS.find(c => c.id === state.selectedCharId) || CHARACTERS[0];
+        const cleanName = state.playerName.trim() || ch.name;
+        const cleanClass = state.playerClass.trim();
+        document.getElementById('hud-char-badge').textContent = cleanClass
+          ? `${ch.emoji} ${cleanName} (${cleanClass})`
+          : `${ch.emoji} ${cleanName}`;
+        const passedCount = state.stationPassed.filter(Boolean).length;
+        const totalStars = state.stationScores.reduce((a, b) => a + b, 0);
+        document.getElementById('hud-progress-badge').textContent = `POS: ${passedCount}/5`;
+        document.getElementById('hud-stars-badge').textContent = `★ ${totalStars}/25`;
+      }
+
+      function drawVillageHouse(ctx, st, idx) {
+        const unlocked = isStationUnlocked(idx);
+        const passed = state.stationPassed[idx];
+        const score = state.stationScores[idx];
+        const x = st.x;
+        const y = st.y;
+
+        ctx.fillStyle = unlocked ? '#f7c427' : '#a8afa7';
+        ctx.fillRect(x - 42, y + 48, 84, 34);
+        ctx.strokeStyle = '#18361b';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x - 42, y + 48, 84, 34);
+
+        ctx.fillStyle = unlocked ? st.wallColor : '#a8afa7';
+        ctx.fillRect(x - 56, y - 24, 112, 72);
+        ctx.strokeStyle = '#18361b';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(x - 56, y - 24, 112, 72);
+
+        ctx.fillStyle = unlocked ? st.roofColor : '#265329';
+        ctx.fillRect(x - 66, y - 40, 132, 16);
+        ctx.fillRect(x - 50, y - 54, 100, 14);
+        ctx.fillRect(x - 32, y - 68, 64, 14);
+        ctx.fillRect(x - 14, y - 80, 28, 12);
+
+        ctx.fillStyle = '#fcfaf0';
+        ctx.fillRect(x - 66, y - 44, 132, 5);
+        ctx.fillRect(x - 50, y - 58, 100, 5);
+        ctx.fillRect(x - 32, y - 72, 64, 5);
+
+        ctx.fillStyle = unlocked ? '#8f4f1d' : '#18361b';
+        ctx.fillRect(x - 16, y + 8, 32, 40);
+        ctx.strokeRect(x - 16, y + 8, 32, 40);
+
+        ctx.fillStyle = unlocked ? '#f7c427' : '#18361b';
+        ctx.fillRect(x - 44, y - 6, 20, 20);
+        ctx.fillRect(x + 24, y - 6, 20, 20);
+        ctx.strokeRect(x - 44, y - 6, 20, 20);
+        ctx.strokeRect(x + 24, y - 6, 20, 20);
+
+        let labelText = '';
+        let bgCol = '#a8afa7';
+        let txtCol = '#18361b';
+
+        if (passed) {
+          labelText = `POS ${st.id}: LULUS (${score}/5) ★`;
+          bgCol = '#265329';
+          txtCol = '#f5f2d8';
+        } else if (unlocked) {
+          labelText = `POS ${st.id}: TERBUKA (${score}/5)`;
+          bgCol = '#c82319';
+          txtCol = '#f5f2d8';
+        } else {
+          labelText = `POS ${st.id}: TERKUNCI 🔒`;
+          bgCol = '#18361b';
+          txtCol = '#e5e8e3';
+        }
+
+        ctx.font = 'bold 13px "Courier New", monospace';
+        const tw = ctx.measureText(labelText).width;
+        const boxW = tw + 18;
+        const boxH = 26;
+        const bx = x - boxW / 2;
+        const by = y - 114;
+
+        ctx.fillStyle = bgCol;
+        ctx.fillRect(bx, by, boxW, boxH);
+        ctx.strokeStyle = unlocked ? '#f7c427' : '#a8afa7';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(bx, by, boxW, boxH);
+
+        ctx.fillStyle = txtCol;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labelText, x, by + boxH / 2 + 1);
+      }
+
+      function drawVillageTree(ctx, tx, ty) {
+        ctx.fillStyle = '#8f4f1d';
+        ctx.fillRect(tx - 6, ty + 16, 12, 16);
+        ctx.fillStyle = '#265329';
+        ctx.fillRect(tx - 26, ty, 52, 16);
+        ctx.fillRect(tx - 20, ty - 14, 40, 14);
+        ctx.fillRect(tx - 12, ty - 26, 24, 12);
+        ctx.fillStyle = '#fcfaf0';
+        ctx.fillRect(tx - 24, ty, 48, 4);
+        ctx.fillRect(tx - 18, ty - 14, 36, 4);
+      }
+
+      function renderWorldAndMinimap() {
+        const W = gameCanvas.width;
+        const H = gameCanvas.height;
+        if (W === 0 || H === 0) return;
+
+        const camX = Math.max(0, Math.min(WORLD_W - W, state.player.x - W / 2));
+        const camY = Math.max(0, Math.min(WORLD_H - H, state.player.y - H / 2));
+
+        gCtx.save();
+        gCtx.fillStyle = '#18361b';
+        gCtx.fillRect(0, 0, W, H);
+
+        gCtx.translate(-Math.round(camX), -Math.round(camY));
+
+        gCtx.fillStyle = '#e5e8e3';
+        gCtx.fillRect(36, 36, WORLD_W - 72, WORLD_H - 72);
+        gCtx.strokeStyle = '#265329';
+        gCtx.lineWidth = 8;
+        gCtx.strokeRect(36, 36, WORLD_W - 72, WORLD_H - 72);
+
+        gCtx.strokeStyle = '#a8afa7';
+        gCtx.lineWidth = 44;
+        gCtx.lineCap = 'square';
+        gCtx.lineJoin = 'miter';
+        gCtx.beginPath();
+        STATIONS.forEach((st, idx) => {
+          if (idx === 0) gCtx.moveTo(st.x, st.y + 62);
+          else gCtx.lineTo(st.x, st.y + 62);
+        });
+        gCtx.stroke();
+
+        MAP_TREES.forEach(([tx, ty], tIdx) => {
+          drawVillageTree(gCtx, tx, ty);
+          if (state.stationPassed[tIdx % STATIONS.length]) {
+            gCtx.fillStyle = (tIdx % 2 === 0) ? '#f7c427' : '#c82319';
+            gCtx.fillRect(tx - 12, ty - 6, 6, 6);
+            gCtx.fillRect(tx + 8, ty - 16, 6, 6);
+            gCtx.fillStyle = '#fcfaf0';
+            gCtx.fillRect(tx - 4, ty - 22, 6, 6);
+          }
+        });
+
+        STATIONS.forEach((st, idx) => drawVillageHouse(gCtx, st, idx));
+
+        const activeChar = CHARACTERS.find(c => c.id === state.selectedCharId) || CHARACTERS[0];
+        const frame = state.player.moving ? Math.floor(state.player.animTick / 8) % 2 : 0;
+        drawPixelCharacter(gCtx, activeChar, state.player.x, state.player.y, 4, frame);
+
+        gCtx.fillStyle = '#fcfaf0';
+        state.snowflakes.forEach(sf => {
+          gCtx.fillRect(Math.round(sf.x), Math.round(sf.y), sf.size, sf.size);
+        });
+
+        gCtx.restore();
+
+        const snowLayer = document.getElementById('global-snow-layer');
+        if (snowLayer && snowLayer.childElementCount > 0) {
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const nodes = snowLayer.children;
+          for (let i = 0; i < nodes.length; i++) {
+            const sf = state.snowflakes[i % state.snowflakes.length];
+            const sx = ((sf.x / WORLD_W) * vw) % vw;
+            const sy = ((sf.y / WORLD_H) * vh) % vh;
+            nodes[i].style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0)`;
+          }
+        }
+
+        const mW = miniCanvas.width;
+        const mH = miniCanvas.height;
+        const sx = mW / WORLD_W;
+        const sy = mH / WORLD_H;
+
+        mCtx.fillStyle = '#0f2312';
+        mCtx.fillRect(0, 0, mW, mH);
+        mCtx.strokeStyle = '#265329';
+        mCtx.lineWidth = 2;
+        mCtx.strokeRect(2, 2, mW - 4, mH - 4);
+
+        mCtx.strokeStyle = '#a8afa7';
+        mCtx.lineWidth = 2;
+        mCtx.beginPath();
+        STATIONS.forEach((st, idx) => {
+          if (idx === 0) mCtx.moveTo(st.x * sx, st.y * sy);
+          else mCtx.lineTo(st.x * sx, st.y * sy);
+        });
+        mCtx.stroke();
+
+        STATIONS.forEach((st, idx) => {
+          const unlocked = isStationUnlocked(idx);
+          const passed = state.stationPassed[idx];
+          mCtx.fillStyle = passed ? '#265329' : (unlocked ? '#c82319' : '#a8afa7');
+          mCtx.fillRect(st.x * sx - 4, st.y * sy - 4, 8, 8);
+          mCtx.strokeStyle = '#f5f2d8';
+          mCtx.lineWidth = 1;
+          mCtx.strokeRect(st.x * sx - 4, st.y * sy - 4, 8, 8);
+        });
+
+        mCtx.fillStyle = '#f7c427';
+        mCtx.fillRect(state.player.x * sx - 3, state.player.y * sy - 3, 6, 6);
+      }
+
+      function updateGameLoop() {
+        const tick = Math.floor(Date.now() / 320) % 2;
+        const activeCh = CHARACTERS.find(c => c.id === state.selectedCharId) || CHARACTERS[0];
+
+        const santaCanvas = document.getElementById('santa-prologue-canvas');
+        if (santaCanvas) {
+          const sCtx = santaCanvas.getContext('2d');
+          sCtx.fillStyle = '#0f2312';
+          sCtx.fillRect(0, 0, 44, 44);
+          drawPixelCharacter(sCtx, SANTA_CHARACTER, 22, 29, 3, tick);
+        }
+
+        const heroDialogueCanvas = document.getElementById('dialogue-hero-canvas');
+        if (heroDialogueCanvas) {
+          const dCtx = heroDialogueCanvas.getContext('2d');
+          dCtx.fillStyle = '#0f2312';
+          dCtx.fillRect(0, 0, 44, 44);
+          drawPixelCharacter(dCtx, activeCh, 22, 29, 3, tick);
+        }
+
+        const santaFinaleCanvas = document.getElementById('santa-finale-canvas');
+        if (santaFinaleCanvas) {
+          const sfCtx = santaFinaleCanvas.getContext('2d');
+          sfCtx.fillStyle = '#0f2312';
+          sfCtx.fillRect(0, 0, 44, 44);
+          drawPixelCharacter(sfCtx, SANTA_CHARACTER, 22, 29, 3, tick);
+        }
+
+        const heroFinaleCanvas = document.getElementById('finale-hero-canvas');
+        if (heroFinaleCanvas) {
+          const hfCtx = heroFinaleCanvas.getContext('2d');
+          hfCtx.fillStyle = '#0f2312';
+          hfCtx.fillRect(0, 0, 44, 44);
+          drawPixelCharacter(hfCtx, activeCh, 22, 29, 3, tick);
+        }
+
+        charCanvases.forEach(item => {
+          const ctx = item.canvas.getContext('2d');
+          ctx.fillStyle = '#0f2312';
+          ctx.fillRect(0, 0, 64, 64);
+          drawPixelCharacter(ctx, item.charObj, 32, 42, 4, tick);
+        });
+
+        const vCanvas = document.getElementById('victory-char-canvas');
+        if (vCanvas && document.getElementById('scene-victory').classList.contains('active')) {
+          const vCtx = vCanvas.getContext('2d');
+          vCtx.fillStyle = '#0f2312';
+          vCtx.fillRect(0, 0, 64, 64);
+          drawPixelCharacter(vCtx, activeCh, 32, 42, 4, tick);
+        }
+
+        const mapActive = document.getElementById('scene-map').classList.contains('active');
+        const modalOpen = document.getElementById('modal-station').classList.contains('active');
+
+        if (mapActive && !modalOpen) {
+          let dx = 0;
+          let dy = 0;
+          if (state.keys.up) dy -= 1;
+          if (state.keys.down) dy += 1;
+          if (state.keys.left) dx -= 1;
+          if (state.keys.right) dx += 1;
+
+          if (dx !== 0 && dy !== 0) {
+            dx *= 0.7071;
+            dy *= 0.7071;
+          }
+
+          state.player.moving = (dx !== 0 || dy !== 0);
+          if (state.player.moving) {
+            state.player.animTick++;
+            state.player.x = Math.max(64, Math.min(WORLD_W - 64, state.player.x + dx * state.player.speed));
+            state.player.y = Math.max(84, Math.min(WORLD_H - 64, state.player.y + dy * state.player.speed));
+          }
+
+          state.snowflakes.forEach(sf => {
+            sf.y += sf.vy;
+            sf.x += sf.vx;
+            if (sf.y > WORLD_H) sf.y = 0;
+            if (sf.x > WORLD_W) sf.x = 0;
+            if (sf.x < 0) sf.x = WORLD_W;
+          });
+
+          let foundIdx = -1;
+          for (let i = 0; i < STATIONS.length; i++) {
+            const dist = Math.hypot(state.player.x - STATIONS[i].x, state.player.y - (STATIONS[i].y + 45));
+            if (dist < 105) {
+              foundIdx = i;
+              break;
+            }
+          }
+          state.nearStationIdx = foundIdx;
+
+          const banner = document.getElementById('proximity-banner');
+          const interactBtn = document.getElementById('btn-interact');
+          if (foundIdx !== -1) {
+            const st = STATIONS[foundIdx];
+            const unlocked = isStationUnlocked(foundIdx);
+            banner.style.display = 'block';
+            banner.textContent = unlocked
+              ? `📍 ${st.shortName} — Tekan INTERAKSI!`
+              : `🔒 ${st.shortName} — Selesaikan Pos ${foundIdx} dahulu!`;
+            interactBtn.classList.toggle('ready', unlocked);
+          } else {
+            banner.style.display = 'none';
+            interactBtn.classList.remove('ready');
+          }
+
+          renderWorldAndMinimap();
+        }
+
+        requestAnimationFrame(updateGameLoop);
+      }
+
+      /* ======================================================================
+         H. MODAL POS: MATERI, KALKULATOR STATISTIKA PER POS, & TANTANGAN SOAL
+         ====================================================================== */
+      function openStationModal(idx) {
+        if (!isStationUnlocked(idx)) {
+          showToast(`🔒 Pos ${idx + 1} masih terkunci! Luluskan Pos ${idx} (min. 3/5 benar) terlebih dahulu.`);
+          return;
+        }
+        state.activeStationIdx = idx;
+        state.activeTab = 'materi';
+        resetStationQuizAttempt(false);
+
+        const st = STATIONS[idx];
+        document.getElementById('modal-pos-title').textContent = st.title;
+        updateModalHeaderStatus();
+
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === 'materi');
+        });
+
+        document.getElementById('modal-station').classList.add('active');
+        renderModalTabContent();
+      }
+
+      function updateModalHeaderStatus() {
+        const idx = state.activeStationIdx;
+        const passed = state.stationPassed[idx];
+        const score = state.stationScores[idx];
+        document.getElementById('modal-pos-status').textContent =
+          `STATUS: ${passed ? 'LULUS ★' : 'TERBUKA'} • SKOR TERBAIK: ${score}/5 (SYARAT MIN. 3/5)`;
+      }
+
+      function resetStationQuizAttempt(rerender = true) {
+        state.quiz = {
+          qIdx: 0,
+          answers: [null, null, null, null, null],
+          checked: [false, false, false, false, false],
+          isCorrect: [false, false, false, false, false],
+          completedRun: false
+        };
+        if (rerender) renderModalTabContent();
+      }
+
+      function renderModalTabContent() {
+        const container = document.getElementById('modal-tab-content');
+        const idx = state.activeStationIdx;
+        const st = STATIONS[idx];
+
+        if (state.activeTab === 'materi') {
+          container.innerHTML = `
+            <div class="math-card" style="background-color:#fcfaf0;border-color:#c82319;">
+              <h4>🎯 TUJUAN PEMBELAJARAN POS ${st.id}</h4>
+              <p style="font-size:13.5px;font-weight:700;line-height:1.5;">${st.tp}</p>
+            </div>
+            ${st.materiHTML}
+            <button id="btn-go-quiz-from-materi" class="pixel-btn btn-red" style="width:100%;margin-top:6px;">
+              🎯 MULAI TANTANGAN 5 SOAL ▶
+            </button>
+          `;
+          document.getElementById('btn-go-quiz-from-materi').addEventListener('click', () => {
+            switchModalTab('soal');
+          });
+        } else if (state.activeTab === 'kalkulator') {
+          renderStationCalculator(container, idx);
+        } else if (state.activeTab === 'soal') {
+          renderStationQuiz(container, idx);
+        }
+      }
+
+      function switchModalTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tabName);
+        });
+        renderModalTabContent();
+      }
+
+      function parseNumberList(str) {
+        return str
+          .split(/[\s,;]+/)
+          .map(s => parseFloat(s.replace(',', '.')))
+          .filter(v => !isNaN(v));
+      }
+
+      function fmtNum(num) {
+        if (typeof num !== 'number' || isNaN(num)) return '-';
+        return Number.isInteger(num) ? String(num) : num.toFixed(2).replace('.', ',');
+      }
+
+      function getMedianOfSorted(arr) {
+        const n = arr.length;
+        if (n === 0) return NaN;
+        const mid = Math.floor(n / 2);
+        return n % 2 === 1 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
+      }
+
+      function computeQuartilesSorted(sorted) {
+        const n = sorted.length;
+        const q2 = getMedianOfSorted(sorted);
+        const half = Math.floor(n / 2);
+        const lower = sorted.slice(0, half);
+        const upper = n % 2 === 1 ? sorted.slice(half + 1) : sorted.slice(half);
+        const q1 = getMedianOfSorted(lower);
+        const q3 = getMedianOfSorted(upper);
+        return { q1, q2, q3 };
+      }
+
+      function renderStationCalculator(container, idx) {
+        if (idx === 0 || idx === 1) {
+          const isSpread = idx === 1;
+          container.innerHTML = `
+            <div class="math-card">
+              <h4>🧮 KALKULATOR ${isSpread ? 'SEBARAN' : 'PEMUSATAN'} DATA TUNGGAL</h4>
+              <p style="font-size:12.5px;margin-bottom:6px;line-height:1.45;">Masukkan deret bilangan dipisahkan dengan koma atau spasi:</p>
+              <input type="text" id="calc-raw-input" class="calc-input" value="12, 15, 11, 18, 14, 15, 20" />
+              <button id="btn-run-calc12" class="pixel-btn btn-green" style="width:100%;margin-top:8px;">HITUNG OTOMATIS</button>
+              <div id="calc12-output" style="margin-top:10px;"></div>
+            </div>
+          `;
+
+          const runCalc = () => {
+            const nums = parseNumberList(document.getElementById('calc-raw-input').value);
+            const out = document.getElementById('calc12-output');
+            if (nums.length < 2) {
+              out.innerHTML = `<div class="feedback-banner no">Masukkan minimal 2 angka valid!</div>`;
+              return;
+            }
+            const sorted = [...nums].sort((a, b) => a - b);
+            const n = sorted.length;
+            const sum = sorted.reduce((a, b) => a + b, 0);
+            const mean = sum / n;
+            const { q1, q2, q3 } = computeQuartilesSorted(sorted);
+
+            const freqMap = {};
+            let maxF = 0;
+            sorted.forEach(v => {
+              freqMap[v] = (freqMap[v] || 0) + 1;
+              if (freqMap[v] > maxF) maxF = freqMap[v];
+            });
+            const modes = maxF > 1
+              ? Object.keys(freqMap).filter(k => freqMap[k] === maxF).map(k => fmtNum(Number(k))).join(', ')
+              : 'Tidak ada';
+
+            if (!isSpread) {
+              out.innerHTML = `
+                <div style="font-size:12px;background:#e5e8e3;padding:6px 8px;border:2px solid #18361b;margin-bottom:8px;">
+                  <strong>Data Terurut (n = ${n}):</strong> ${sorted.map(fmtNum).join(', ')}
+                </div>
+                <div class="calc-result-grid">
+                  <div class="res-tile"><span>Mean (x̄)</span><strong>${fmtNum(mean)}</strong></div>
+                  <div class="res-tile"><span>Modus (Mo)</span><strong>${modes}</strong></div>
+                  <div class="res-tile"><span>Median (Me)</span><strong>${fmtNum(q2)}</strong></div>
+                  <div class="res-tile"><span>Kuartil Q₁</span><strong>${fmtNum(q1)}</strong></div>
+                  <div class="res-tile"><span>Kuartil Q₂</span><strong>${fmtNum(q2)}</strong></div>
+                  <div class="res-tile"><span>Kuartil Q₃</span><strong>${fmtNum(q3)}</strong></div>
+                </div>
+              `;
+            } else {
+              const range = sorted[n - 1] - sorted[0];
+              const hamparan = q3 - q1;
+              const qd = hamparan / 2;
+              const sr = sorted.reduce((acc, v) => acc + Math.abs(v - mean), 0) / n;
+              const variance = sorted.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / n;
+              const stdDev = Math.sqrt(variance);
+
+              out.innerHTML = `
+                <div style="font-size:12px;background:#e5e8e3;padding:6px 8px;border:2px solid #18361b;margin-bottom:8px;">
+                  <strong>Data Terurut (n = ${n}) | Mean x̄ = ${fmtNum(mean)}</strong>
+                </div>
+                <div class="calc-result-grid">
+                  <div class="res-tile"><span>Jangkauan (R)</span><strong>${fmtNum(range)}</strong></div>
+                  <div class="res-tile"><span>Hamparan (H)</span><strong>${fmtNum(hamparan)}</strong></div>
+                  <div class="res-tile"><span>Simp. Kuartil (Qd)</span><strong>${fmtNum(qd)}</strong></div>
+                  <div class="res-tile"><span>Simp. Rata-rata (SR)</span><strong>${fmtNum(sr)}</strong></div>
+                  <div class="res-tile"><span>Ragam (s²)</span><strong>${fmtNum(variance)}</strong></div>
+                  <div class="res-tile"><span>Simp. Baku (s)</span><strong>${fmtNum(stdDev)}</strong></div>
+                </div>
+              `;
+            }
+          };
+
+          document.getElementById('btn-run-calc12').addEventListener('click', runCalc);
+          runCalc();
+        } else if (idx === 2 || idx === 3) {
+          const isQuartileMode = idx === 3;
+          container.innerHTML = `
+            <div class="math-card">
+              <h4>🧮 KALKULATOR ${isQuartileMode ? 'KUARTIL & MEDIAN TABEL' : 'MEAN & MODUS BERFREKUENSI'}</h4>
+              <p style="font-size:12.5px;line-height:1.45;">Isi nilai (xᵢ) dan frekuensi (fᵢ) pada tabel di bawah ini:</p>
+              <table class="calc-table" id="freq-table">
+                <thead>
+                  <tr><th>Nilai (xᵢ)</th><th>Frekuensi (fᵢ)</th><th>Aksi</th></tr>
+                </thead>
+                <tbody id="freq-tbody">
+                  <tr><td><input type="number" class="inp-x" value="60"></td><td><input type="number" class="inp-f" value="4"></td><td><button class="pixel-btn btn-red btn-del-row" style="padding:4px 8px;font-size:11px;">✕</button></td></tr>
+                  <tr><td><input type="number" class="inp-x" value="70"></td><td><input type="number" class="inp-f" value="7"></td><td><button class="pixel-btn btn-red btn-del-row" style="padding:4px 8px;font-size:11px;">✕</button></td></tr>
+                  <tr><td><input type="number" class="inp-x" value="80"></td><td><input type="number" class="inp-f" value="12"></td><td><button class="pixel-btn btn-red btn-del-row" style="padding:4px 8px;font-size:11px;">✕</button></td></tr>
+                  <tr><td><input type="number" class="inp-x" value="90"></td><td><input type="number" class="inp-f" value="7"></td><td><button class="pixel-btn btn-red btn-del-row" style="padding:4px 8px;font-size:11px;">✕</button></td></tr>
+                </tbody>
+              </table>
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <button id="btn-add-freq-row" class="pixel-btn btn-white" style="flex:1;font-size:11px;">+ TAMBAH BARIS</button>
+                <button id="btn-calc-freq" class="pixel-btn btn-green" style="flex:2;font-size:12px;">HITUNG TABEL</button>
+              </div>
+              <div id="freq-calc-output" style="margin-top:10px;"></div>
+            </div>
+          `;
+
+          const tbody = document.getElementById('freq-tbody');
+          tbody.addEventListener('click', e => {
+            if (e.target.classList.contains('btn-del-row') && tbody.rows.length > 1) {
+              e.target.closest('tr').remove();
+            }
+          });
+
+          document.getElementById('btn-add-freq-row').addEventListener('click', () => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td><input type="number" class="inp-x" value="100"></td><td><input type="number" class="inp-f" value="2"></td><td><button class="pixel-btn btn-red btn-del-row" style="padding:4px 8px;font-size:11px;">✕</button></td>`;
+            tbody.appendChild(tr);
+          });
+
+          const runFreqCalc = () => {
+            const rows = Array.from(tbody.querySelectorAll('tr')).map(r => ({
+              x: parseFloat(r.querySelector('.inp-x').value),
+              f: parseInt(r.querySelector('.inp-f').value, 10)
+            })).filter(item => !isNaN(item.x) && !isNaN(item.f) && item.f > 0);
+
+            const out = document.getElementById('freq-calc-output');
+            if (rows.length === 0) {
+              out.innerHTML = `<div class="feedback-banner no">Isi minimal 1 baris dengan frekuensi &gt; 0.</div>`;
+              return;
+            }
+            rows.sort((a, b) => a.x - b.x);
+            let sumF = 0;
+            let sumFX = 0;
+            let maxF = 0;
+            rows.forEach(r => {
+              sumF += r.f;
+              sumFX += r.x * r.f;
+              if (r.f > maxF) maxF = r.f;
+            });
+
+            if (!isQuartileMode) {
+              const mean = sumFX / sumF;
+              const modes = rows.filter(r => r.f === maxF).map(r => fmtNum(r.x)).join(', ');
+              out.innerHTML = `
+                <div class="calc-result-grid">
+                  <div class="res-tile"><span>Total Frekuensi (∑f)</span><strong>${sumF}</strong></div>
+                  <div class="res-tile"><span>Jumlah ∑(f·x)</span><strong>${fmtNum(sumFX)}</strong></div>
+                  <div class="res-tile"><span>Mean (x̄)</span><strong>${fmtNum(mean)}</strong></div>
+                  <div class="res-tile"><span>Modus (Mo)</span><strong>${modes}</strong></div>
+                </div>
+              `;
+            } else {
+              const expanded = [];
+              let cum = 0;
+              const fkRows = rows.map(r => {
+                cum += r.f;
+                for (let k = 0; k < r.f; k++) expanded.push(r.x);
+                return { ...r, fk: cum };
+              });
+              const getOrderVal = (pos) => {
+                const lowIdx = Math.floor(pos) - 1;
+                const highIdx = Math.ceil(pos) - 1;
+                if (lowIdx === highIdx) return expanded[lowIdx];
+                return (expanded[lowIdx] + expanded[highIdx]) / 2;
+              };
+              const q1 = getOrderVal((sumF + 1) / 4);
+              const q2 = getOrderVal((sumF + 1) / 2);
+              const q3 = getOrderVal(3 * (sumF + 1) / 4);
+
+              out.innerHTML = `
+                <table class="calc-table">
+                  <thead><tr><th>xᵢ</th><th>fᵢ</th><th>Frekuensi Kumulatif (fₖ)</th></tr></thead>
+                  <tbody>
+                    ${fkRows.map(r => `<tr><td>${fmtNum(r.x)}</td><td>${r.f}</td><td><strong>${r.fk}</strong></td></tr>`).join('')}
+                  </tbody>
+                </table>
+                <div class="calc-result-grid">
+                  <div class="res-tile"><span>Kuartil Bawah (Q₁)</span><strong>${fmtNum(q1)}</strong></div>
+                  <div class="res-tile"><span>Median (Q₂)</span><strong>${fmtNum(q2)}</strong></div>
+                  <div class="res-tile"><span>Kuartil Atas (Q₃)</span><strong>${fmtNum(q3)}</strong></div>
+                </div>
+              `;
+            }
+          };
+
+          document.getElementById('btn-calc-freq').addEventListener('click', runFreqCalc);
+          runFreqCalc();
+        } else {
+          container.innerHTML = `
+            <div class="math-card">
+              <h4>🧮 KALKULATOR DATA BERKELOMPOK</h4>
+              <p style="font-size:12.5px;line-height:1.45;">Masukkan Batas Bawah (BB), Batas Atas (BA), dan Frekuensi (fᵢ):</p>
+              <table class="calc-table">
+                <thead>
+                  <tr><th>BB</th><th>BA</th><th>Frekuensi (fᵢ)</th></tr>
+                </thead>
+                <tbody id="group-tbody">
+                  <tr><td><input type="number" class="g-bb" value="41"></td><td><input type="number" class="g-ba" value="50"></td><td><input type="number" class="g-f" value="4"></td></tr>
+                  <tr><td><input type="number" class="g-bb" value="51"></td><td><input type="number" class="g-ba" value="60"></td><td><input type="number" class="g-f" value="6"></td></tr>
+                  <tr><td><input type="number" class="g-bb" value="61"></td><td><input type="number" class="g-ba" value="70"></td><td><input type="number" class="g-f" value="10"></td></tr>
+                  <tr><td><input type="number" class="g-bb" value="71"></td><td><input type="number" class="g-ba" value="80"></td><td><input type="number" class="g-f" value="4"></td></tr>
+                </tbody>
+              </table>
+              <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+                <label style="font-size:12px;font-weight:700;">Cari Desil ke-:</label>
+                <select id="desil-select" class="calc-select" style="width:90px;margin-top:0;">
+                  ${[1,2,3,4,5,6,7,8,9].map(d => `<option value="${d}" ${d === 6 ? 'selected' : ''}>D${d}</option>`).join('')}
+                </select>
+                <button id="btn-calc-group" class="pixel-btn btn-green" style="flex:1;font-size:12px;">HITUNG</button>
+              </div>
+              <div id="group-calc-output" style="margin-top:10px;"></div>
+            </div>
+          `;
+
+          const runGroupCalc = () => {
+            const rows = Array.from(document.querySelectorAll('#group-tbody tr')).map(r => {
+              const bb = parseFloat(r.querySelector('.g-bb').value);
+              const ba = parseFloat(r.querySelector('.g-ba').value);
+              const f = parseInt(r.querySelector('.g-f').value, 10);
+              return { bb, ba, f, mid: (bb + ba) / 2, p: ba - bb + 1 };
+            }).filter(item => !isNaN(item.bb) && !isNaN(item.ba) && !isNaN(item.f) && item.f > 0);
+
+            const out = document.getElementById('group-calc-output');
+            if (rows.length === 0) return;
+
+            let n = 0;
+            let sumFX = 0;
+            let modIdx = 0;
+            rows.forEach((r, i) => {
+              r.fkBefore = n;
+              n += r.f;
+              r.fk = n;
+              sumFX += r.f * r.mid;
+              if (r.f > rows[modIdx].f) modIdx = i;
+            });
+
+            const mean = sumFX / n;
+            const mRow = rows[modIdx];
+            const d1 = mRow.f - (modIdx > 0 ? rows[modIdx - 1].f : 0);
+            const d2 = mRow.f - (modIdx < rows.length - 1 ? rows[modIdx + 1].f : 0);
+            const modus = (mRow.bb - 0.5) + (d1 / (d1 + d2)) * mRow.p;
+
+            const calcPosStat = (targetPos) => {
+              const cRow = rows.find(r => r.fk >= targetPos) || rows[rows.length - 1];
+              const L = cRow.bb - 0.5;
+              return L + ((targetPos - cRow.fkBefore) / cRow.f) * cRow.p;
+            };
+
+            const me = calcPosStat(0.5 * n);
+            const q1 = calcPosStat(0.25 * n);
+            const q3 = calcPosStat(0.75 * n);
+            const dIdx = parseInt(document.getElementById('desil-select').value, 10);
+            const di = calcPosStat((dIdx / 10) * n);
+
+            out.innerHTML = `
+              <div class="calc-result-grid">
+                <div class="res-tile"><span>Mean (x̄)</span><strong>${fmtNum(mean)}</strong></div>
+                <div class="res-tile"><span>Modus (Mo)</span><strong>${fmtNum(modus)}</strong></div>
+                <div class="res-tile"><span>Median (Me)</span><strong>${fmtNum(me)}</strong></div>
+                <div class="res-tile"><span>Kuartil Q₁</span><strong>${fmtNum(q1)}</strong></div>
+                <div class="res-tile"><span>Kuartil Q₃</span><strong>${fmtNum(q3)}</strong></div>
+                <div class="res-tile"><span>Desil D${dIdx}</span><strong>${fmtNum(di)}</strong></div>
+              </div>
+            `;
+          };
+
+          document.getElementById('btn-calc-group').addEventListener('click', runGroupCalc);
+          runGroupCalc();
+        }
+      }
+
+      function normalizeShortText(val) {
+        return String(val || '')
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, '')
+          .replace(/\./g, ',');
+      }
+
+      function renderQuestionTable(tbl) {
+        if (!tbl) return '';
+        return `
+          <table class="data-table">
+            <thead>
+              <tr>${tbl.headers.map(h => `<th>${h}</th>`).join('')}</tr>
+            </thead>
+            <tbody>
+              ${tbl.rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      function renderStationQuiz(container, stIdx) {
+        const st = STATIONS[stIdx];
+        const qState = state.quiz;
+
+        if (qState.completedRun) {
+          const correctCount = qState.isCorrect.filter(Boolean).length;
+          const passedNow = correctCount >= 3;
+          const isFinalStation = stIdx === STATIONS.length - 1;
+          const allStationsPassed = state.stationPassed.every(Boolean);
+
+          container.innerHTML = `
+            <div class="math-card" style="text-align:center;border-color:${passedNow ? '#265329' : '#c82319'};">
+              <div class="feedback-banner ${passedNow ? 'ok' : 'no'}" style="font-size:14.5px;">
+                ${passedNow ? '🎉 POS BERHASIL DITAKLUKKAN!' : '❄️ BELUM MENCAPAI SYARAT KELULUSAN (MIN. 3/5)'}
+              </div>
+              <p style="font-size:14px;font-weight:700;margin-bottom:6px;">
+                Skor Percobaan Ini: <span style="font-size:18px;color:#c82319;">${correctCount} / 5</span> Benar
+              </p>
+              <p style="font-size:13px;margin-bottom:14px;line-height:1.5;">
+                ${passedNow
+                  ? (isFinalStation && allStationsPassed
+                      ? 'Luar biasa! Seluruh 5 Pos Statistika telah tuntas. Temui Sinterklaus untuk refleksi, motivasi, hadiah, dan sertifikat!'
+                      : `Hebat! Gerbang <strong>Pos ${stIdx + 2}</strong> kini telah terbuka di Peta Desa Natal.`)
+                  : 'Dibutuhkan minimal <strong>3 dari 5 jawaban benar</strong> untuk lulus. Kamu bisa menekan tombol Ulangi Tantangan untuk mencoba kembali.'}
+              </p>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button id="btn-retry-station" class="pixel-btn btn-gold" style="width:100%;">
+                  🔄 Ulangi Tantangan
+                </button>
+                <button id="btn-finish-station-modal" class="pixel-btn btn-green" style="width:100%;">
+                  ${passedNow && isFinalStation && allStationsPassed
+                    ? '🎅 BERTEMU SINTERKLAUS & HADIAH ▶'
+                    : '🗺️ KEMBALI KE PETA DESA'}
+                </button>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('btn-retry-station').addEventListener('click', () => {
+            resetStationQuizAttempt(true);
+          });
+
+          document.getElementById('btn-finish-station-modal').addEventListener('click', () => {
+            document.getElementById('modal-station').classList.remove('active');
+            updateMapHUD();
+            if (passedNow && isFinalStation && allStationsPassed) {
+              showScene('scene-finale');
+            }
+          });
+          return;
+        }
+
+        const qIdx = qState.qIdx;
+        const q = st.questions[qIdx];
+        const isChecked = qState.checked[qIdx];
+        const userAns = qState.answers[qIdx];
+
+        const typeLabels = {
+          mcq: 'PILIHAN GANDA (A–E)',
+          tf: 'BENAR / SALAH',
+          matching: 'MENJODOHKAN (3 PASANG)',
+          short: 'ISIAN SINGKAT'
+        };
+
+        let inputAreaHTML = '';
+        if (q.type === 'mcq') {
+          const letters = ['A', 'B', 'C', 'D', 'E'];
+          inputAreaHTML = `<div class="mcq-list">` + q.options.map((opt, i) => {
+            let cls = 'mcq-opt';
+            if (isChecked) {
+              if (i === q.answer) cls += ' opt-correct';
+              else if (i === userAns) cls += ' opt-wrong';
+            } else if (userAns === i) {
+              cls += ' selected';
+            }
+            return `
+              <button class="${cls}" data-mcq="${i}" ${isChecked ? 'disabled' : ''}>
+                <span class="pixel-font" style="background:#18361b;color:#f5f2d8;padding:3px 7px;">${letters[i]}</span>
+                <span>${opt}</span>
+              </button>
+            `;
+          }).join('') + `</div>`;
+        } else if (q.type === 'tf') {
+          const btnTrueCls = isChecked
+            ? (q.answer === true ? 'btn-green' : (userAns === true ? 'btn-red' : 'btn-white'))
+            : (userAns === true ? 'btn-gold' : 'btn-white');
+          const btnFalseCls = isChecked
+            ? (q.answer === false ? 'btn-green' : (userAns === false ? 'btn-red' : 'btn-white'))
+            : (userAns === false ? 'btn-gold' : 'btn-white');
+
+          inputAreaHTML = `
+            <div class="tf-grid">
+              <button class="pixel-btn ${btnTrueCls}" data-tf="true" ${isChecked ? 'disabled' : ''}>✓ BENAR</button>
+              <button class="pixel-btn ${btnFalseCls}" data-tf="false" ${isChecked ? 'disabled' : ''}>✕ SALAH</button>
+            </div>
+          `;
+        } else if (q.type === 'matching') {
+          const currentMatches = Array.isArray(userAns) ? userAns : ['', '', ''];
+          inputAreaHTML = q.pairs.map((pair, pIdx) => `
+            <div class="match-row">
+              <div>${pIdx + 1}. ${pair.left}</div>
+              <select class="calc-select match-select" data-pair="${pIdx}" ${isChecked ? 'disabled' : ''}>
+                <option value="">-- Pilih Pasangan --</option>
+                ${q.options.map(opt => `<option value="${opt}" ${currentMatches[pIdx] === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+              </select>
+            </div>
+          `).join('');
+        } else if (q.type === 'short') {
+          inputAreaHTML = `
+            <div>
+              <label style="font-size:12.5px;font-weight:700;">Ketik jawaban singkat (angka):</label>
+              <input type="text" id="short-answer-input" class="calc-input" value="${userAns || ''}" placeholder="Masukkan jawabanmu..." ${isChecked ? 'disabled' : ''} />
+            </div>
+          `;
+        }
+
+        const feedbackHTML = isChecked ? `
+          <div class="feedback-box">
+            <div class="feedback-banner ${qState.isCorrect[qIdx] ? 'ok' : 'no'}">
+              ${qState.isCorrect[qIdx] ? '★ JAWABAN KAMU BENAR!' : '✕ JAWABAN KURANG TEPAT'}
+            </div>
+            <div style="font-family:var(--font-pixel);font-size:12px;font-weight:700;margin-bottom:6px;color:#18361b;">
+              PEMBAHASAN:
+            </div>
+            <div class="explanation-box">
+              ${q.explanation}
+            </div>
+          </div>
+        ` : '';
+
+        container.innerHTML = `
+          <div class="quiz-progress-bar">
+            ${[0, 1, 2, 3, 4].map(i => {
+              let pipCls = 'q-pip';
+              if (i === qIdx) pipCls += ' current';
+              else if (qState.checked[i]) pipCls += qState.isCorrect[i] ? ' correct' : ' wrong';
+              return `<div class="${pipCls}">SOAL ${i + 1}</div>`;
+            }).join('')}
+          </div>
+
+          <div class="math-card">
+            <div class="q-type-tag">${typeLabels[q.type]}</div>
+            <div class="q-prompt">${qIdx + 1}. ${q.prompt}</div>
+            ${renderQuestionTable(q.table)}
+            ${inputAreaHTML}
+            ${feedbackHTML}
+
+            <div style="margin-top:14px;">
+              ${!isChecked
+                ? `<button id="btn-check-answer" class="pixel-btn btn-red" style="width:100%;">✔ PERIKSA JAWABAN</button>`
+                : `<button id="btn-next-question" class="pixel-btn btn-green" style="width:100%;">${qIdx < 4 ? 'SOAL BERIKUTNYA ▶' : 'LIHAT HASIL POS ★'}</button>`
+              }
+            </div>
+          </div>
+        `;
+
+        if (!isChecked) {
+          if (q.type === 'mcq') {
+            container.querySelectorAll('[data-mcq]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                qState.answers[qIdx] = parseInt(btn.dataset.mcq, 10);
+                renderStationQuiz(container, stIdx);
+              });
+            });
+          } else if (q.type === 'tf') {
+            container.querySelectorAll('[data-tf]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                qState.answers[qIdx] = (btn.dataset.tf === 'true');
+                renderStationQuiz(container, stIdx);
+              });
+            });
+          } else if (q.type === 'matching') {
+            container.querySelectorAll('.match-select').forEach(sel => {
+              sel.addEventListener('change', () => {
+                if (!Array.isArray(qState.answers[qIdx])) qState.answers[qIdx] = ['', '', ''];
+                qState.answers[qIdx][parseInt(sel.dataset.pair, 10)] = sel.value;
+              });
+            });
+          } else if (q.type === 'short') {
+            const inp = document.getElementById('short-answer-input');
+            inp.addEventListener('input', () => {
+              qState.answers[qIdx] = inp.value;
+            });
+          }
+
+          document.getElementById('btn-check-answer').addEventListener('click', () => {
+            const ans = qState.answers[qIdx];
+            let valid = false;
+            let correct = false;
+
+            if (q.type === 'mcq') {
+              valid = typeof ans === 'number';
+              correct = ans === q.answer;
+            } else if (q.type === 'tf') {
+              valid = typeof ans === 'boolean';
+              correct = ans === q.answer;
+            } else if (q.type === 'matching') {
+              valid = Array.isArray(ans) && ans.length === 3 && ans.every(v => v && v !== '');
+              correct = valid && q.pairs.every((p, idxPair) => ans[idxPair] === p.right);
+            } else if (q.type === 'short') {
+              const normUser = normalizeShortText(ans);
+              valid = normUser.length > 0;
+              correct = valid && q.answer.some(a => normalizeShortText(a) === normUser);
+            }
+
+            if (!valid) {
+              showToast('⚠️ Pilih atau isi jawabanmu terlebih dahulu!');
+              return;
+            }
+
+            qState.checked[qIdx] = true;
+            qState.isCorrect[qIdx] = correct;
+            renderStationQuiz(container, stIdx);
+          });
+        } else {
+          document.getElementById('btn-next-question').addEventListener('click', () => {
+            if (qIdx < 4) {
+              qState.qIdx++;
+              renderStationQuiz(container, stIdx);
+            } else {
+              const runScore = qState.isCorrect.filter(Boolean).length;
+              if (runScore > state.stationScores[stIdx]) {
+                state.stationScores[stIdx] = runScore;
+              }
+              if (runScore >= 3) {
+                state.stationPassed[stIdx] = true;
+              }
+              saveProgress();
+              updateModalHeaderStatus();
+              updateMapHUD();
+              qState.completedRun = true;
+              renderStationQuiz(container, stIdx);
+            }
+          });
+        }
+      }
+
+      /* ======================================================================
+         I. FINALE SINTERKLAUS, REFLEKSI 5 BAGIAN, MOTIVASI, HADIAH & SERTIFIKAT
+         ====================================================================== */
+      let finaleDialogueStep = 0;
+
+      function getFinaleDialogueLines() {
+        const ch = CHARACTERS.find(c => c.id === state.selectedCharId) || CHARACTERS[0];
+        const cleanName = state.playerName.trim() || ch.name;
+        const total = state.stationScores.reduce((a, b) => a + b, 0);
+        return [
+          {
+            speaker: '🎅 SINTERKLAUS',
+            text: `Terima kasih banyak, ${cleanName}! Berkat ketelitianmu menyelesaikan Pos 1 sampai Pos 5 dengan total ${total}/25 bintang, seluruh cahaya malam Natal di desa kini bersinar terang kembali.`
+          },
+          {
+            speaker: `${ch.emoji} ${ch.name}`,
+            text: `Sama-sama, Sinterklaus! Senang bisa belajar statistika sambil membantu menghidupkan kembali festival desa malam ini.`
+          }
+        ];
+      }
+
+      function renderFinaleDialogueStep() {
+        const lines = getFinaleDialogueLines();
+        if (finaleDialogueStep < 0) finaleDialogueStep = 0;
+        if (finaleDialogueStep >= lines.length) finaleDialogueStep = lines.length - 1;
+
+        const cur = lines[finaleDialogueStep];
+        document.getElementById('finale-speaker-label').textContent = `${cur.speaker}:`;
+        document.getElementById('finale-line-text').textContent = cur.text;
+        document.getElementById('finale-step-counter').textContent = `DIALOG ${finaleDialogueStep + 1} / ${lines.length}`;
+        const nextBtn = document.getElementById('btn-next-finale-dialogue');
+        nextBtn.textContent = finaleDialogueStep < lines.length - 1 ? 'BERIKUTNYA ▶' : 'LANJUT REFLEKSI ▶';
+      }
+
+      function syncReflectionFormUI() {
+        document.getElementById('ref-q1').value = state.reflection.q1 || '';
+        document.getElementById('ref-q2').value = state.reflection.q2 || '';
+        document.getElementById('ref-q3').value = state.reflection.q3 || '';
+        document.getElementById('ref-q4').value = state.reflection.q4 || '';
+        const sc = state.reflection.scale || 5;
+        document.querySelectorAll('#reflection-scale-row .scale-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.scale) === sc);
+        });
+      }
+
+      function renderMotivationStep() {
+        const ch = CHARACTERS.find(c => c.id === state.selectedCharId) || CHARACTERS[0];
+        const cleanName = state.playerName.trim() || ch.name;
+        const total = state.stationScores.reduce((a, b) => a + b, 0);
+        const sc = state.reflection.scale || 5;
+
+        document.getElementById('motivation-personal-text').textContent =
+          `Hebat sekali, ${cleanName}! Kamu telah menuntaskan seluruh 5 pos dengan perolehan ${total}/25 bintang dan menilai skala pemahamanmu di angka ${sc} dari 5.`;
+
+        document.getElementById('motivation-encouragement-quote').textContent =
+          `“Jangan pernah berhenti bereksplorasi dengan data, ${cleanName}! Setiap tabel, rata-rata, dan sebaran angka membantu kita mengambil keputusan yang bijak setiap hari. Teruslah semangat belajar dan jadilah penerang bagi orang-orang di sekitarmu!”`;
+      }
+
+      function setFinaleSubView(mode) {
+        document.getElementById('finale-dialogue-block').style.display = mode === 'dialogue' ? 'flex' : 'none';
+        document.getElementById('finale-reflection-block').style.display = mode === 'reflection' ? 'flex' : 'none';
+        document.getElementById('finale-motivation-block').style.display = mode === 'motivation' ? 'flex' : 'none';
+        document.getElementById('finale-gift-block').style.display = mode === 'gift' ? 'flex' : 'none';
+      }
+
+      function enterFinaleStage() {
+        syncExplorerUI();
+        syncReflectionFormUI();
+        finaleDialogueStep = 0;
+        renderFinaleDialogueStep();
+        setFinaleSubView('dialogue');
+      }
+
+      function getPredicateInfo(totalScore) {
+        const pct = Math.round((totalScore / 25) * 100);
+        if (totalScore >= 22) {
+          return {
+            title: 'PREDIKAT: PAHLAWAN STATISTIKA GEMILANG',
+            pct
+          };
+        }
+        if (totalScore >= 17) {
+          return {
+            title: 'PREDIKAT: PENJELAJAH STATISTIKA HANDAL',
+            pct
+          };
+        }
+        return {
+          title: 'PREDIKAT: PENJAGA CAHAYA DESA STATISTIKA',
+          pct
+        };
+      }
+
+      function renderVictoryScreen() {
+        const ch = CHARACTERS.find(c => c.id === state.selectedCharId) || CHARACTERS[0];
+        const cleanName = state.playerName.trim() || ch.name;
+        const cleanClass = state.playerClass.trim() || '-';
+        document.getElementById('victory-char-name').textContent = `${ch.emoji} ${ch.name} (${ch.role})`;
+        document.getElementById('victory-explorer-meta').textContent = `Nama: ${cleanName} • Kelas: ${cleanClass}`;
+
+        const breakdownEl = document.getElementById('victory-breakdown');
+        breakdownEl.innerHTML = STATIONS.map((st, idx) => `
+          <div class="cert-score-row">
+            <span>${st.shortName}</span>
+            <span style="color:#c82319;">${state.stationScores[idx]} / 5 ★ (${state.stationPassed[idx] ? 'LULUS' : 'BELUM'})</span>
+          </div>
+        `).join('');
+
+        const total = state.stationScores.reduce((a, b) => a + b, 0);
+        const pred = getPredicateInfo(total);
+        document.getElementById('victory-total-score').textContent = `${total} / 25 (${pred.pct}%)`;
+        document.getElementById('victory-rank').textContent = pred.title;
+
+        const r = state.reflection;
+        const appEl = document.getElementById('victory-appreciation-box');
+        appEl.innerHTML = `
+          <p style="margin-bottom:8px;">
+            <strong>Apresiasi Khusus:</strong> Selamat kepada <strong>${cleanName}</strong> (${cleanClass}) atas dedikasi menyelesaikan seluruh misi statistika malam Natal dan menyalakan kembali cahaya festival desa!
+          </p>
+          <div style="border-top:2px dashed #a8afa7;padding-top:8px;display:flex;flex-direction:column;gap:5px;">
+            <div><strong>• Hal Baru:</strong> ${r.q1 || '-'}</div>
+            <div><strong>• Paling Mudah:</strong> ${r.q2 || '-'}</div>
+            <div><strong>• Masih Membingungkan:</strong> ${r.q3 || '-'}</div>
+            <div><strong>• Penerapan Sehari-hari:</strong> ${r.q4 || '-'}</div>
+            <div><strong>• Skala Pemahaman:</strong> ${r.scale || 5} / 5</div>
+          </div>
+        `;
+      }
+
+      /* ======================================================================
+         J. EVENT LISTENERS NAVIGASI, KONTROL SENTUH MOBILE, & KEYBOARD
+         ====================================================================== */
+      document.getElementById('inp-player-name').addEventListener('input', (e) => {
+        state.playerName = e.target.value;
+        syncExplorerUI();
+      });
+
+      document.getElementById('inp-player-class').addEventListener('input', (e) => {
+        state.playerClass = e.target.value;
+        syncExplorerUI();
+      });
+
+      document.getElementById('btn-start-game').addEventListener('click', () => {
+        syncExplorerUI();
+        initCharacterSelection();
+        showScene('scene-char');
+      });
+
+      document.getElementById('btn-back-cover').addEventListener('click', () => {
+        showScene('scene-cover');
+      });
+
+      document.getElementById('btn-to-prologue').addEventListener('click', () => {
+        const nameVal = (document.getElementById('inp-player-name').value || '').trim();
+        const classVal = (document.getElementById('inp-player-class').value || '').trim();
+        if (!nameVal) {
+          showToast('✏️ Masukkan Nama Pemain terlebih dahulu pada Kartu Penjelajah!');
+          document.getElementById('inp-player-name').focus();
+          return;
+        }
+        if (!classVal) {
+          showToast('🏫 Masukkan Kelas kamu terlebih dahulu pada Kartu Penjelajah!');
+          document.getElementById('inp-player-class').focus();
+          return;
+        }
+        state.playerName = nameVal;
+        state.playerClass = classVal;
+        saveProgress();
+        syncExplorerUI();
+
+        dialogueStep = 0;
+        renderDialogueStep();
+        showScene('scene-prologue');
+      });
+
+      document.getElementById('btn-back-char').addEventListener('click', () => {
+        syncExplorerUI();
+        initCharacterSelection();
+        showScene('scene-char');
+      });
+
+      document.getElementById('btn-prev-dialogue').addEventListener('click', () => {
+        dialogueStep = Math.max(0, dialogueStep - 1);
+        renderDialogueStep();
+      });
+
+      document.getElementById('btn-next-dialogue').addEventListener('click', () => {
+        const lines = getDialogueLines();
+        dialogueStep = Math.min(lines.length - 1, dialogueStep + 1);
+        renderDialogueStep();
+      });
+
+      document.getElementById('btn-to-tp').addEventListener('click', () => {
+        initTPList();
+        showScene('scene-tp');
+      });
+
+      document.getElementById('btn-back-prologue').addEventListener('click', () => {
+        renderDialogueStep();
+        showScene('scene-prologue');
+      });
+
+      document.getElementById('btn-to-rules').addEventListener('click', () => {
+        showScene('scene-rules');
+      });
+
+      document.getElementById('btn-rules-back-tp').addEventListener('click', () => {
+        initTPList();
+        showScene('scene-tp');
+      });
+
+      document.getElementById('btn-rules-to-map').addEventListener('click', () => {
+        showScene('scene-map');
+      });
+
+      document.getElementById('btn-hud-tp').addEventListener('click', () => {
+        initTPList();
+        showScene('scene-tp');
+      });
+
+      document.getElementById('btn-hud-rules').addEventListener('click', () => {
+        showScene('scene-rules');
+      });
+
+      document.getElementById('btn-hud-reset').addEventListener('click', () => {
+        state.stationScores = [0, 0, 0, 0, 0];
+        state.stationPassed = [false, false, false, false, false];
+        state.reflection = { q1: '', q2: '', q3: '', q4: '', scale: 5 };
+        state.player.x = 180;
+        state.player.y = 350;
+        saveProgress();
+        updateMapHUD();
+        renderWorldAndMinimap();
+        showToast('🔄 Progres desa & skor direset ke awal!');
+      });
+
+      document.getElementById('btn-close-modal').addEventListener('click', () => {
+        document.getElementById('modal-station').classList.remove('active');
+        updateMapHUD();
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchModalTab(btn.dataset.tab);
+        });
+      });
+
+      document.querySelectorAll('#reflection-scale-row .scale-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.scale);
+          state.reflection.scale = val;
+          document.querySelectorAll('#reflection-scale-row .scale-btn').forEach(b => {
+            b.classList.toggle('active', Number(b.dataset.scale) === val);
+          });
+        });
+      });
+
+      document.getElementById('btn-prev-finale-dialogue').addEventListener('click', () => {
+        finaleDialogueStep = Math.max(0, finaleDialogueStep - 1);
+        renderFinaleDialogueStep();
+      });
+
+      document.getElementById('btn-next-finale-dialogue').addEventListener('click', () => {
+        const lines = getFinaleDialogueLines();
+        if (finaleDialogueStep < lines.length - 1) {
+          finaleDialogueStep++;
+          renderFinaleDialogueStep();
+        } else {
+          syncReflectionFormUI();
+          setFinaleSubView('reflection');
+        }
+      });
+
+      document.getElementById('btn-back-finale-dialogue').addEventListener('click', () => {
+        setFinaleSubView('dialogue');
+      });
+
+      document.getElementById('btn-to-motivation-step').addEventListener('click', () => {
+        const q1 = (document.getElementById('ref-q1').value || '').trim();
+        const q2 = (document.getElementById('ref-q2').value || '').trim();
+        const q3 = (document.getElementById('ref-q3').value || '').trim();
+        const q4 = (document.getElementById('ref-q4').value || '').trim();
+
+        if (!q1 || !q2 || !q3 || !q4) {
+          showToast('✍️ Lengkapi keempat pertanyaan refleksi terlebih dahulu!');
+          return;
+        }
+
+        state.reflection.q1 = q1;
+        state.reflection.q2 = q2;
+        state.reflection.q3 = q3;
+        state.reflection.q4 = q4;
+        saveProgress();
+        renderMotivationStep();
+        setFinaleSubView('motivation');
+      });
+
+      document.getElementById('btn-back-to-reflection').addEventListener('click', () => {
+        syncReflectionFormUI();
+        setFinaleSubView('reflection');
+      });
+
+      document.getElementById('btn-to-gift-step').addEventListener('click', () => {
+        setFinaleSubView('gift');
+      });
+
+      document.getElementById('btn-back-motivation').addEventListener('click', () => {
+        renderMotivationStep();
+        setFinaleSubView('motivation');
+      });
+
+      document.getElementById('btn-open-gift').addEventListener('click', () => {
+        const lid = document.getElementById('gift-lid');
+        if (lid) {
+          lid.style.transform = 'translateY(-10px) rotate(-12deg)';
+        }
+        document.getElementById('gift-status-text').textContent = '✨ Kotak hadiah terbuka! Sertifikat Pahlawan Desa menantimu!';
+        showScene('scene-victory');
+      });
+
+      function triggerMapInteract() {
+        if (state.nearStationIdx === -1) {
+          showToast('🧭 Dekati salah satu bangunan Pos di desa lalu tekan INTERAKSI!');
+          return;
+        }
+        openStationModal(state.nearStationIdx);
+      }
+
+      document.getElementById('btn-interact').addEventListener('click', triggerMapInteract);
+
+      document.querySelectorAll('.dpad-btn').forEach(btn => {
+        const dir = btn.dataset.dir;
+        const press = (e) => {
+          e.preventDefault();
+          state.keys[dir] = true;
+          btn.classList.add('pressed');
+        };
+        const release = (e) => {
+          e.preventDefault();
+          state.keys[dir] = false;
+          btn.classList.remove('pressed');
+        };
+        btn.addEventListener('pointerdown', press);
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointerleave', release);
+        btn.addEventListener('pointercancel', release);
+      });
+
+      window.addEventListener('keydown', e => {
+        const k = e.key.toLowerCase();
+        if (k === 'w' || e.key === 'ArrowUp') state.keys.up = true;
+        if (k === 's' || e.key === 'ArrowDown') state.keys.down = true;
+        if (k === 'a' || e.key === 'ArrowLeft') state.keys.left = true;
+        if (k === 'd' || e.key === 'ArrowRight') state.keys.right = true;
+
+        if ((e.code === 'Space' || e.key === 'Enter') &&
+            document.getElementById('scene-map').classList.contains('active') &&
+            !document.getElementById('modal-station').classList.contains('active')) {
+          e.preventDefault();
+          triggerMapInteract();
+        }
+      });
+
+      window.addEventListener('keyup', e => {
+        const k = e.key.toLowerCase();
+        if (k === 'w' || e.key === 'ArrowUp') state.keys.up = false;
+        if (k === 's' || e.key === 'ArrowDown') state.keys.down = false;
+        if (k === 'a' || e.key === 'ArrowLeft') state.keys.left = false;
+        if (k === 'd' || e.key === 'ArrowRight') state.keys.right = false;
+      });
+
+      gameCanvas.addEventListener('click', e => {
+        const rect = gameCanvas.getBoundingClientRect();
+        const camX = Math.max(0, Math.min(WORLD_W - gameCanvas.width, state.player.x - gameCanvas.width / 2));
+        const camY = Math.max(0, Math.min(WORLD_H - gameCanvas.height, state.player.y - gameCanvas.height / 2));
+        const wx = (e.clientX - rect.left) + camX;
+        const wy = (e.clientY - rect.top) + camY;
+
+        for (let i = 0; i < STATIONS.length; i++) {
+          if (Math.hypot(wx - STATIONS[i].x, wy - STATIONS[i].y) < 85) {
+            if (state.nearStationIdx === i) {
+              openStationModal(i);
+            } else {
+              state.player.x = STATIONS[i].x;
+              state.player.y = STATIONS[i].y + 62;
+              showToast(`🚶 Berjalan ke ${STATIONS[i].shortName}... Tekan INTERAKSI!`);
+            }
+            break;
+          }
+        }
+      });
+
+      document.getElementById('btn-victory-map').addEventListener('click', () => {
+        showScene('scene-map');
+      });
+
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        state.stationScores = [0, 0, 0, 0, 0];
+        state.stationPassed = [false, false, false, false, false];
+        state.playerName = '';
+        state.playerClass = '';
+        state.reflection = { q1: '', q2: '', q3: '', q4: '', scale: 5 };
+        state.player.x = 180;
+        state.player.y = 350;
+        const lid = document.getElementById('gift-lid');
+        if (lid) lid.style.transform = '';
+        saveProgress();
+        syncExplorerUI();
+        showToast('🔄 Progres permainan telah diatur ulang!');
+        showScene('scene-cover');
+      });
+
+      window.addEventListener('resize', resizeGameCanvas);
+
+      /* ======================================================================
+         K. INISIALISASI AWAL SAAT HALAMAN DIMUAT
+         ====================================================================== */
+      window.onload = function () {
+        const snowLayer = document.getElementById('global-snow-layer');
+        if (snowLayer) {
+          snowLayer.innerHTML = '';
+          for (let i = 0; i < 28; i++) {
+            const px = document.createElement('div');
+            px.className = 'snow-px';
+            const sz = i % 2 === 0 ? 4 : 3;
+            px.style.width = `${sz}px`;
+            px.style.height = `${sz}px`;
+            snowLayer.appendChild(px);
+          }
+        }
+        loadProgress();
+        syncExplorerUI();
+        renderCoverArt();
+        initCharacterSelection();
+        renderDialogueStep();
+        initTPList();
+        resizeGameCanvas();
+        requestAnimationFrame(updateGameLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
